@@ -1,0 +1,302 @@
+# V1 — Requirements Reviewer — design
+
+- **Data:** 2026-11-18
+- **Stato:** approvato il 2026-11-18
+- **Dimensione:** progetto. Design completo.
+- **Fonte:** `project_goal`, conversazione del 2026-11-18
+
+## 1 Intento
+
+Un ingegnere scrive requisiti tecnici e vuole sapere, prima di consolidarli, se rispettano le regole ECSS per scrivere requisiti (ECSS-E-ST-10-06C, clausola 8) e se il metodo di verifica dichiarato è adatto (ECSS-E-ST-10-02C).
+
+L'app legge un Excel di requisiti e restituisce per ciascuno:
+- uno score in percentuale;
+- un colore: rosso insufficiente, giallo migliorabile, verde ok;
+- per i rossi e i gialli, una riformulazione conforme;
+- un controllo del metodo di verifica, con un suggerimento se non va.
+
+L'ingegnere corregge l'Excel fuori dall'app e lo ricarica, finché tutti i requisiti sono verdi. I requisiti così consolidati sono l'input della V2, che genererà test case e procedure.
+
+## 2 Utenti e uso
+
+- Un ingegnere, sul proprio PC. Nessuna condivisione e nessun account.
+- Lancia l'app con un comando; l'app si apre nel browser su `localhost`.
+- Scarica il template, lo compila, lo carica, guarda i risultati e scarica l'Excel annotato.
+- Corregge e ricarica, a ogni giro.
+
+## 3 Obiettivi
+
+1. Valutare ogni requisito con una checklist di controlli presi da ECSS-E-ST-10-06C clausola 8 ed ECSS-E-ST-10-02C, ognuno legato alla sua clausola.
+2. Calcolare lo score dai risultati dei controlli, con una regola fissa e ispezionabile.
+3. Per i requisiti rossi e gialli, proporre una riformulazione che risolve ogni controllo fallito.
+4. Verificare il metodo di verifica dichiarato e proporne uno quando manca o non è adatto.
+5. Mostrare i risultati nella pagina e restituirli come Excel scaricabile.
+6. Fornire un template Excel unico, con colonne definite in un solo punto del codice e versionate.
+
+## 4 Non obiettivi
+
+- Modificare i requisiti dentro l'app: il ciclo di correzione è fuori dall'app.
+- Mappare le colonne di un Excel qualsiasi: si usa solo il template.
+- Requisiti in lingue diverse dall'inglese.
+- Più utenti, condivisione, account, sincronizzazione.
+- Modello AI locale: è la V1.1.
+- Generazione di test case e procedure: è la V2.
+- Storico delle revisioni o confronto tra giri. La memoria dei verdetti (8.8.3) ricorda solo l'ultimo verdetto di ogni testo e non mostra differenze.
+- Controlli che richiedono dati non presenti nel template (giustificazione, tracciabilità verso requisiti padre: ECSS-E-ST-10-06C 8.2.2, 8.2.3).
+
+## 5 Anti-obiettivi
+
+Sarebbe un fallimento anche se funzionasse:
+- **Uno score che è un numero inventato dall'AI.** Lo score è sempre il risultato di controlli singoli, ciascuno visibile e legato a una clausola.
+- **Un requisito saltato in silenzio.** Se un requisito non è stato valutato, lo si dice: nella pagina, nell'Excel, con il motivo.
+- **Clausole ECSS inventate.** Ogni controllo cita una clausola dalla lista fissa della sezione 8, oppure è etichettato come regola di progetto.
+- **L'app raggiungibile da altri PC della rete.** Ascolta solo su `127.0.0.1`.
+
+## 6 Vincoli
+
+- Applicazione locale: web app servita su `127.0.0.1`.
+- TypeScript, Next.js. Scelta tua, vedi sezione 7.
+- Servizio AI esterno (Anthropic Claude API). I requisiti non sono classificati.
+- La chiamata al modello sta dietro un'unica interfaccia, così la V1.1 può sostituire il fornitore senza toccare il resto.
+- Requisiti in inglese.
+
+## 7 Approcci considerati
+
+### 7.1 Stack
+
+| | Approccio | Pro | Contro |
+|---|-----------|-----|--------|
+| A | Python, FastAPI, pagine dal server, openpyxl | Ottimo per Excel e Word | Interfaccia da rifare per la versione web collaborativa |
+| **B** | **TypeScript, Next.js (React), exceljs, SDK Anthropic** | **Un linguaggio, base naturale per la versione web condivisa, skill e agenti di Codex già pronti** | **Più struttura iniziale** |
+| C | Python, Streamlit | Interfaccia rapidissima | Difficile da far evolvere e da testare; scartato |
+
+**Scelto da te: B.**
+
+### 7.2 Ruolo dell'AI
+
+| | Approccio | Pro | Contro |
+|---|-----------|-----|--------|
+| **1** | **Sequenza controllata dal codice: chiamate a risposta strutturata, una per gruppo di requisiti** | **Ripetibile, verificabile, costo prevedibile** | **Nessuna** per questo compito |
+| 2 | Agente che decide da sé i passi | Flessibile | Più costoso, meno ripetibile, più difficile da verificare |
+
+**Scelto: 1**, proposto da Claude, nessuna obiezione da parte tua.
+
+### 7.3 Input
+
+Template unico (scelto da te) invece della mappatura delle colonne.
+
+## 8 Come funziona
+
+### 8.1 Flusso
+
+1. L'utente lancia l'app (`npm start`). Il server ascolta su `127.0.0.1:3000`.
+2. Pagina unica, con:
+   - un link per scaricare il template;
+   - il caricamento del file compilato.
+3. L'app valida il file (8.3). Se non è valido, mostra l'elenco degli errori con riga e colonna, e non chiama l'AI.
+4. L'app esegue i controlli del codice (8.4), poi chiama l'AI a gruppi di 10 requisiti, mostrando l'avanzamento ("40 di 120").
+5. La pagina mostra la tabella dei risultati: ID, testo, score, colore, controlli falliti con spiegazione, riformulazione, metodo dichiarato e metodo suggerito.
+6. L'utente scarica l'Excel annotato (8.7).
+
+### 8.2 Template, versione 1
+
+Un foglio `Requirements`, intestazione in riga 1, un requisito per riga.
+
+| Colonna | Obbligatoria | Contenuto |
+|---------|--------------|-----------|
+| `ID` | sì | Identificatore unico del requisito, testo libero |
+| `Requirement` | sì | Testo del requisito, in inglese |
+| `Verification Method` | no | Uno o più tra `T`, `A`, `R`, `I`, separati da virgola (es. `T, A`). Vuoto se non ancora deciso |
+
+I metodi seguono ECSS-E-ST-10-02C: `T` test, `A` analysis, `R` review of design, `I` inspection.
+
+- Un foglio `_meta` contiene `template_version = 1`.
+- Le colonne e la versione sono definite in **un solo punto del codice**. Il template scaricabile viene generato da quella definizione, e la validazione la usa.
+- Aggiungere una colonna significa cambiare la definizione, alzare la versione e scrivere come l'app usa la nuova colonna.
+
+### 8.3 Validazione del file
+
+Il file è rifiutato, con un messaggio per ogni errore, quando:
+- non è un `.xlsx` leggibile, o supera 5 MB;
+- manca il foglio `Requirements`, o mancano le colonne obbligatorie;
+- `_meta` manca o ha una versione diversa da quella attesa. Il messaggio dice quale versione è attesa e invita a scaricare il template aggiornato;
+- un ID è vuoto o ripetuto (ECSS-E-ST-10-06C 8.2.5, 8.2.6b);
+- un testo di requisito è vuoto o supera 2000 caratteri;
+- un metodo di verifica contiene valori diversi da `T`, `A`, `R`, `I`;
+- ci sono più di 500 requisiti.
+
+Le righe completamente vuote sono ignorate.
+
+### 8.4 La checklist
+
+Ogni controllo ha un codice, una clausola ECSS e un esito: `PASS`, `FAIL`, oppure `N/A` quando il controllo non si applica a quel requisito.
+
+**Controlli del codice** (deterministici, senza AI):
+
+| Codice | Controllo | Clausola |
+|--------|-----------|----------|
+| C1 | Contiene "shall" almeno una volta | 10-06 8.3.2a |
+| C2 | Non contiene nessuno dei 27 termini vietati | 10-06 8.3.3 |
+| C3 | Ha un metodo di verifica dichiarato | 10-06 8.2.9a |
+
+**C1 non controlla la singolarità** (più di un "shall"): la giudica solo A3, così un difetto non viene contato due volte. *Scelta di Claude.*
+
+**I 27 termini di C2**, copiati da ECSS-E-ST-10-06C 8.3.3a:
+
+`and/or`, `etc.`, `goal`, `shall be included but not limited to`, `relevant`, `necessary`, `appropriate`, `as far as possible`, `optimize`, `minimize`, `maximize`, `typical`, `rapid`, `user-friendly`, `easy`, `sufficient`, `enough`, `suitable`, `satisfactory`, `adequate`, `quick`, `first rate`, `best possible`, `great`, `small`, `large`, `state of the art`.
+
+Regole di confronto:
+- senza distinzione tra maiuscole e minuscole;
+- sulla forma esatta, senza varianti: "adequately" non è "adequate";
+- su parole intere: "goal" non corrisponde dentro "goalkeeper";
+- un termine di più parole corrisponde alla sequenza, separata da spazi;
+- `and/or` ed `etc.` corrispondono con la barra e il punto.
+
+Ogni termine trovato è riportato nella spiegazione. *Varianti escluse: scelta di Claude.*
+
+**Controlli dell'AI** (giudizio):
+
+| Codice | Controllo | Clausola | Può essere N/A |
+|--------|-----------|----------|----------------|
+| A1 | Descritto in termini quantificabili | 10-06 8.2.1a | sì, se non esprime una prestazione |
+| A2 | Non ambiguo | 10-06 8.2.4 | no |
+| A3 | Singolo: non combina più requisiti | 10-06 8.2.7 | no |
+| A4 | Autosufficiente | 10-06 8.2.8 | no |
+| A5 | Verificabile | 10-06 8.2.9a | no |
+| A6 | Tolleranza indicata per ogni parametro | 10-06 8.2.10 | sì, se non ha parametri |
+| A7 | Frase completa in forma positiva, che dice cosa e non come | 10-06 8.3.1 | no |
+| A8 | Il metodo di verifica dichiarato è adatto | 10-02 | sì, se C3 è FAIL |
+
+Per ogni `FAIL` l'AI scrive una frase che spiega cosa non va in quel requisito.
+
+**Regola di progetto** (giudicata dall'AI, non deriva da ECSS):
+
+| Codice | Controllo | Fonte | Può essere N/A |
+|--------|-----------|-------|----------------|
+| S1 | Nessun errore di ortografia nel testo del requisito | Regola di progetto | no |
+
+- Un `FAIL` di S1 rende il requisito rosso (8.5). *Deciso da te.*
+- La spiegazione elenca ogni correzione nella forma `errata → corretta`. *Deciso da te.*
+- Inglese britannico e americano sono entrambi corretti ("colour" e "color"). Sigle, acronimi e termini tecnici non sono errori. *Scelta di Claude.*
+- Il controllo lo fa l'AI e non un dizionario, perché un dizionario segnerebbe sigle e termini tecnici come errori. *Scelta di Claude.*
+- C2 resta sulla forma esatta. Un termine vietato scritto male viene preso da S1, e la riformulazione corregge entrambi i difetti.
+
+**A8 si giudica sul metodo nel suo insieme.** Se uno dei metodi dichiarati non è adatto, A8 è `FAIL`, e la spiegazione dice quale. *Scelta di Claude.*
+
+**L'AI riceve anche gli esiti di C1–C3**, così la riformulazione corregge anche quei difetti. *Scelta di Claude.*
+
+### 8.5 Score e colore
+
+- **Score** = controlli `PASS` / controlli applicabili (esclusi gli `N/A`) × 100, arrotondato all'intero.
+- **Colore:**
+  - rosso se S1 è `FAIL`, qualunque sia lo score;
+  - rosso sotto 60;
+  - giallo da 60 a 84;
+  - verde da 85 in su.
+- Le soglie sono definite in un solo punto del codice. Sono un punto di partenza, da regolare con l'uso.
+- Il calcolo è fatto dal codice, non dall'AI.
+- **Un requisito non valutato dall'AI** (8.8) ha status `NOT EVALUATED`, colore grigio e nessuno score. Non è mai verde: "tutti verdi" significa che ogni requisito è `GREEN`. *Scelta di Claude.*
+
+### 8.6 Suggerimenti
+
+- **Requisito da dividere:** quando A3 è `FAIL`, la riformulazione contiene i requisiti risultanti nella stessa cella, uno per riga, ciascuno preceduto da un ID provvisorio `<ID>.1`, `<ID>.2`, … Gli ID definitivi li sceglie l'ingegnere. *Deciso da te.*
+- **Riformulazione:** solo per rossi e gialli. Deve risolvere ogni controllo fallito e mantenere l'intento del requisito originale. Se l'intento non è chiaro, l'AI non inventa i valori mancanti: mette un segnaposto esplicito, es. `[TBD: maximum response time]`, e lo dice nella spiegazione.
+- **Metodo di verifica:** quando A8 è `FAIL` o C3 è `FAIL`, l'AI propone uno o più metodi con una frase di motivazione, di qualunque colore sia il requisito.
+
+### 8.7 Excel scaricabile
+
+- Il foglio `Requirements` con le colonne originali, più:
+  - `Score (%)`;
+  - `Status` (`RED`/`YELLOW`/`GREEN`, con la cella colorata);
+  - `Failed Checks` (codici);
+  - `Findings` (le spiegazioni);
+  - `Suggested Requirement`;
+  - `Suggested Verification Method`;
+  - `Method Rationale`.
+- Un foglio `Checks`: una riga per requisito, una colonna per controllo, con l'esito.
+- Un foglio `_meta`: versione del template, versione dell'app, data e ora della revisione, modello AI usato, versione della checklist.
+- Il nome del file è quello originale con il suffisso `-reviewed`.
+- Ogni valore preso dal file caricato o prodotto dall'AI viene scritto come testo, mai come formula: un requisito che inizia con `=`, `+`, `-` o `@` resta testo. *Scelta di Claude, per sicurezza.*
+
+### 8.8 Chiamata all'AI
+
+- Modello: Claude Opus 5.5 (`claude-opus-5-5`), con risposta in formato strutturato (schema JSON validato).
+- Fallback per i rifiuti: la funzione dell'API Anthropic che, se il modello rifiuta una richiesta, la ripete su un altro modello (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`). Il modello che ha risposto è riportato nel foglio `_meta`.
+- Il prompt di sistema contiene il testo delle clausole 8.2 e 8.3 di ECSS-E-ST-10-06C, le definizioni dei metodi di verifica di ECSS-E-ST-10-02C e la definizione dei controlli A1–A8 e S1. È fisso, in un file versionato nel repository, e viene messo in cache.
+- All'AI vanno solo ID, testo e metodo dichiarato di ciascun requisito.
+- Gruppi di 10 requisiti per chiamata, in sequenza.
+- Errori:
+  - le chiamate fallite sono ripetute dall'SDK;
+  - se un gruppo fallisce comunque, o la risposta non rispetta lo schema, quei requisiti sono marcati `NOT EVALUATED` con il motivo, i controlli del codice restano, e lo score non è calcolato;
+  - gli altri gruppi proseguono.
+- La chiave API si legge da `ANTHROPIC_API_KEY`, nell'ambiente o in un file `.env.local`. Senza chiave l'app si avvia lo stesso, ma la pagina mostra cosa fare e non accetta revisioni.
+- **Interfaccia unica:** il resto dell'app chiama una funzione `reviewRequirements(batch) → results`. La V1.1 sostituisce solo la sua implementazione.
+- **AI simulata nei test:** un'implementazione finta di quella funzione, che restituisce risposte registrate. Si attiva solo con la variabile d'ambiente `REVIEWER_FAKE_AI=1`, usata dai test. *Scelta di Claude.*
+
+### 8.8.1 Avanzamento
+
+- Una revisione è un job in memoria del server. La pagina ne chiede lo stato ogni secondo e mostra l'avanzamento.
+- Ricaricare la pagina o chiudere l'app durante una revisione la fa perdere: va rilanciata. I verdetti già ottenuti restano nella memoria dei verdetti (8.8.3), quindi rilanciarla non li paga di nuovo.
+- *Scelta di Claude: lo stato del job non va su disco.*
+
+### 8.8.3 Memoria dei verdetti
+
+Serve a dare lo stesso verdetto a un requisito che non è cambiato, e a non pagarlo due volte. *Deciso da te.*
+
+- **Chiave:** un hash di:
+  - testo del requisito;
+  - metodo di verifica dichiarato;
+  - versione della checklist;
+  - modello;
+  - versione del prompt di sistema.
+
+  L'ID non fa parte della chiave: rinominare un requisito non lo fa rivalutare.
+- **Contenuto:** gli esiti di A1–A8 e S1 con spiegazioni, riformulazione e metodo suggerito. I controlli C1–C3, lo score e il colore si ricalcolano sempre.
+- **Cosa entra:** solo i risultati validi dell'AI. Un `NOT EVALUATED` non entra, e al giro dopo viene rimandato all'AI.
+- **Dove:** un file JSON nella cartella dati dell'app, escluso da git.
+- **Azzeramento:**
+  - un pulsante "Svuota memoria" nella pagina;
+  - automatico, per le voci il cui modello, checklist o prompt non corrisponde più, perché la chiave cambia.
+- Nella pagina e nel foglio `Checks`, ogni requisito indica se il verdetto viene dalla memoria o da una nuova valutazione.
+
+### 8.8.2 Isolamento
+
+- Il server ascolta solo su `127.0.0.1`.
+- Rifiuta le richieste con un'intestazione `Host` diversa da `localhost:<porta>` o `127.0.0.1:<porta>`. È una protezione contro i siti web che provano a raggiungere un server locale attraverso il browser.
+- *Scelta di Claude, per sicurezza.*
+
+### 8.9 Costo e tempi
+
+Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requisito di prestazione nella V1.
+
+### 8.10 Scelte tecniche di base
+
+*Scelte di Claude, aggiunte il 2026-11-18 durante la scrittura dei task.* Non cambiano nulla di ciò che l'utente vede.
+
+- **Struttura:** l'app vive nella radice del repository, con il codice in `src/` e i test in `tests/`.
+- **Versioni:**
+  - Next.js 16.4.6;
+  - React 19.3.1;
+  - Vitest 5.1.1 per i test.
+- **TypeScript 6.0.3, non la 7.0.2.** La 7 è il nuovo compilatore nativo, e non risulta che Next.js 16 la supporti.
+- **`npm start`** compila l'app (`next build`) e poi la serve su `127.0.0.1:3000`. Ogni avvio richiede quindi la compilazione. `npm run dev` avvia la modalità sviluppo sullo stesso indirizzo.
+- **Nome mostrato nella pagina:** "Requirements Reviewer", come nel titolo di questo design.
+
+## 9 Test attesi
+
+- Validazione del file, controlli C1–C3, calcolo dello score, colori, generazione del template ed export: test unitari con risultati esatti.
+- La parte AI si testa dietro l'interfaccia, con risposte registrate: schema valido, schema non valido, errore, rifiuto.
+- Un test end-to-end: carica un file, ottiene la tabella, scarica l'Excel e ne controlla il contenuto, con l'AI simulata.
+- Un test con la vera API, eseguito solo su richiesta, su un piccolo insieme di requisiti di riferimento.
+
+## 10 Domande aperte
+
+Nessuna. Il builder check del 2026-11-18 ha posto 11 domande:
+- 9 sono risolte nel documento, le scelte di Claude sono segnate come tali;
+- 2 le hai decise tu: memoria dei verdetti e requisiti da dividere.
+
+Si aggiunge la tua scelta sulla stabilità tra un caricamento e l'altro.
+
+## 11 Lasciato al builder
+
+Struttura delle cartelle, nomi dei moduli, aspetto grafico della pagina oltre a quanto descritto, formulazione del prompt di sistema.
