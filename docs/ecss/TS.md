@@ -5,7 +5,7 @@
 | Document | TS |
 | DRD | ECSS-E-ST-10-06C (6 March 2009), Annex A |
 | Product | Requirements review application |
-| Issue / Revision | 1 / 0 |
+| Issue / Revision | 1 / 1 |
 | Date | 2026-11-18 |
 | Baseline | Version: V1 |
 | Owner | Claude |
@@ -16,6 +16,7 @@
 |--------------|------|----------|--------|
 | 0 / 0 | 2026-11-18 | none | Skeleton created from the DRD |
 | 1 / 0 | 2026-11-18 | V1 | Requirements of V1, from `docs/specs/2026-11-18-v1-requirements-reviewer-design.md` |
+| 1 / 1 | 2026-11-18 | V1 | DES-009 added: no script starts the development server (security review of T-002) |
 
 ## How This Document Is Maintained
 
@@ -212,6 +213,7 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 | DES-006 | The application shall use an implementation of `reviewRequirements` that returns recorded responses only when the environment variable `REVIEWER_FAKE_AI` is `1`. | T | LP-3 | none | Tests run without cost and without network | 8.8 |
 | DES-007 | The application shall accept connections only on the network interface `127.0.0.1`. | T | LP-2 | none | The application is not reachable from other computers | 8.8.2 |
 | DES-008 | The application shall answer with HTTP status 403 every request whose `Host` header is neither `localhost:3000` nor `127.0.0.1:3000`. | T | LP-2 | none | Protection against web pages reaching the local server through the browser | 8.8.2 |
+| DES-009 | The file `package.json` shall define no script that runs the Next.js development server (`next dev`). | I | LP-3 | none | In development mode Next.js answers internal endpoints before the `Host` check of DES-008 | 8.10 |
 
 ### 7.3 Abbreviated terms used in requirements
 

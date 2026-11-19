@@ -279,8 +279,18 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
   - React 19.3.1;
   - Vitest 5.1.1 per i test.
 - **TypeScript 6.0.3, non la 7.0.2.** La 7 è il nuovo compilatore nativo, e non risulta che Next.js 16 la supporti.
-- **`npm start`** compila l'app (`next build`) e poi la serve su `127.0.0.1:3000`. Ogni avvio richiede quindi la compilazione. `npm run dev` avvia la modalità sviluppo sullo stesso indirizzo.
+- **`npm start`** compila l'app (`next build`) e poi la serve su `127.0.0.1:3000`. Ogni avvio richiede quindi la compilazione.
+- **Nessuno script per la modalità sviluppo** *(rivisto il 2026-11-18, dopo la review di sicurezza di T-002).*
+  - Il design prevedeva `npm run dev`.
+  - In modalità sviluppo Next.js risponde ad alcuni indirizzi interni (`/__nextjs_source-map`, `/__nextjs_launch-editor`) prima del controllo dell'intestazione `Host` (8.8.2). L'isolamento lì non vale: verificato dal vivo, risposta 204 a `Host: evil.example:3000`.
+  - Lo script viene quindi tolto: `npm start` resta l'unico modo previsto di avviare l'app, e i test lo usano già.
+  - Il server di sviluppo (`next dev`), avviato a mano, scrive anche da solo un blocco di istruzioni in `AGENTS.md`. È un'altra ragione per non usarlo in questo progetto.
 - **Nome mostrato nella pagina:** "Requirements Reviewer", come nel titolo di questo design.
+- **PowerShell su Windows** *(aggiunta il 2026-11-18, dopo il BLOCKED di T-001).*
+  - La policy di esecuzione predefinita di PowerShell (`Restricted`) blocca `npm.ps1`.
+  - Task e test usano sempre `npm.cmd` e `npx.cmd`, che funzionano con qualunque policy.
+  - Da PowerShell l'utente avvia l'app con `npm.cmd start`. Da cmd o da Git Bash basta `npm start`.
+  - Il SUM lo riporterà nella sezione di installazione.
 
 ## 9 Test attesi
 
