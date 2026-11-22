@@ -5,8 +5,8 @@
 | Document | TS |
 | DRD | ECSS-E-ST-10-06C (6 March 2009), Annex A |
 | Product | Requirements review application |
-| Issue / Revision | 1 / 1 |
-| Date | 2026-11-18 |
+| Issue / Revision | 1 / 4 |
+| Date | 2026-11-22 |
 | Baseline | Version: V1 |
 | Owner | Claude |
 
@@ -17,6 +17,9 @@
 | 0 / 0 | 2026-11-18 | none | Skeleton created from the DRD |
 | 1 / 0 | 2026-11-18 | V1 | Requirements of V1, from `docs/specs/2026-11-18-v1-requirements-reviewer-design.md` |
 | 1 / 1 | 2026-11-18 | V1 | DES-009 added: no script starts the development server (security review of T-002) |
+| 1 / 2 | 2026-11-19 | V1 | FUN-001: the downloaded template is named `requirements-template-v1.xlsx` (decided by the human partner while writing T-004) |
+| 1 / 3 | 2026-11-19 | V1 | Table 7-1: V07 ignores letter case, hyphens and full stops; V10 accepts method names and aliases in any letter case (decided by the human partner while writing T-005) |
+| 1 / 4 | 2026-11-22 | V1 | Table 7-1: V01 covers a row numbered above 1 048 576; the cells of a merged range other than the top-left one are empty (decided by the human partner after round 2 of the T-005 review) |
 
 ## How This Document Is Maintained
 
@@ -120,7 +123,7 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
 |----|-------------|--------|-----------|-----------|---------------|--------|
-| FUN-001 | The application shall provide for download an `.xlsx` template containing a sheet `Requirements` whose row 1 holds `ID`, `Requirement`, `Verification Method` in columns A, B, C, and a sheet `_meta` holding `template_version` in cell A1 and `1` in cell B1. | T | LP-2 | none | One input format makes the reading reliable | 8.2 |
+| FUN-001 | The application shall provide for download an `.xlsx` template named `requirements-template-v1.xlsx` containing a sheet `Requirements` whose row 1 holds `ID`, `Requirement`, `Verification Method` in columns A, B, C, and a sheet `_meta` holding `template_version` in cell A1 and `1` in cell B1. | T | LP-2 | none | One input format makes the reading reliable | 8.2 |
 | FUN-002 | The application shall reject an uploaded file that violates any rule of Table 7-1, without sending any of its content to the AI service. | T | LP-2 | none | An invalid file gives wrong results or wastes AI cost | 8.3 |
 | FUN-003 | The application shall list every violation of Table 7-1 found in a rejected file, each with the rule code and, where the rule concerns a cell, its row number and column name. | T | LP-2 | none | The engineer fixes every error in one pass | 8.3 |
 | FUN-004 | The application shall ignore every row of sheet `Requirements` below row 1 whose cells in columns A, B, and C are all empty. | T | LP-2 | none | Empty rows at the end of a sheet are common | 8.3 |
@@ -232,19 +235,21 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 
 | Code | The file is rejected when |
 |------|---------------------------|
-| V01 | It is not a readable `.xlsx` file |
+| V01 | It is not a readable `.xlsx` file. A file whose sheet `Requirements` has a row numbered above 1 048 576, the last row of Excel, is not a readable `.xlsx` file. |
 | V02 | It is larger than 5 MB (5 242 880 bytes) |
 | V03 | It has no sheet named `Requirements` |
 | V04 | Row 1 of sheet `Requirements` does not hold `ID`, `Requirement`, `Verification Method` in columns A, B, C |
 | V05 | It has no sheet `_meta`, or `_meta` B1 is not the template version the application expects. The message states the expected version and tells to download the current template. |
 | V06 | A requirement row has an empty `ID` |
-| V07 | Two requirement rows have the same `ID`, compared after removing leading and trailing spaces |
+| V07 | Two requirement rows have the same `ID`, compared after removing leading and trailing spaces, without regard to letter case, and ignoring every hyphen (`-`) and full stop (`.`). The violation states both IDs and both row numbers. |
 | V08 | A requirement row has an empty `Requirement` |
 | V09 | A `Requirement` is longer than 2000 characters |
-| V10 | A `Verification Method` holds a value other than one or more of `T`, `A`, `R`, `I`, separated by commas with optional spaces |
+| V10 | A `Verification Method` holds a value other than one or more methods separated by commas, each method being one of `T`, `Test`, `A`, `Analysis`, `R`, `RoD`, `Review of Design`, `Review of Document`, `Review of Doc`, `I`, `Inspection`, compared without regard to letter case and to leading and trailing spaces |
 | V11 | It holds more than 500 requirement rows |
 
 A requirement row is a row below row 1 not ignored under FUN-004.
+
+In a range of merged cells, only the top-left cell holds a value. Every other cell of the range is empty, for FUN-004 and for every rule of this table.
 
 #### Table 7-2: Terms not allowed in a requirement (ECSS-E-ST-10-06C 8.3.3a)
 

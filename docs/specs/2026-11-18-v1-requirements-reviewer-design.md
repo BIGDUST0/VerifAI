@@ -114,6 +114,11 @@ I metodi seguono ECSS-E-ST-10-02C: `T` test, `A` analysis, `R` review of design,
 - Le colonne e la versione sono definite in **un solo punto del codice**. Il template scaricabile viene generato da quella definizione, e la validazione la usa.
 - Aggiungere una colonna significa cambiare la definizione, alzare la versione e scrivere come l'app usa la nuova colonna.
 
+**Download del template** *(aggiunto il 2026-11-19, durante la scrittura di T-004).*
+- Il file scaricato si chiama `requirements-template-v<versione>.xlsx`, oggi `requirements-template-v1.xlsx`. *Deciso da te.*
+- Nella pagina, sotto il titolo, il link ha il testo `Download template`. *Deciso da te.*
+- Il template contiene solo l'intestazione e il foglio `_meta`: nessuna riga di esempio, nessuna formattazione, nessun menu a tendina sulle celle. In `_meta`, A1 vale `template_version` e B1 il numero `1`. *Scelta di Claude: minimo che serve.*
+
 ### 8.3 Validazione del file
 
 Il file è rifiutato, con un messaggio per ogni errore, quando:
@@ -126,6 +131,26 @@ Il file è rifiutato, con un messaggio per ogni errore, quando:
 - ci sono più di 500 requisiti.
 
 Le righe completamente vuote sono ignorate.
+
+**Dettaglio delle regole** *(aggiunto il 2026-11-19, durante la scrittura di T-005).*
+- **ID duplicati** *(deciso da te).* Due ID sono lo stesso ID quando coincidono senza contare maiuscole e minuscole, trattini (`-`), punti (`.`) e spazi ai bordi: `REQ1`, `req-1` e `REQ.1` sono lo stesso ID. Il file è rifiutato, e l'errore riporta i due ID e le due righe, così il messaggio spiega perché. Conseguenza accettata: anche `REQ-1.1` e `REQ-11` sono lo stesso ID. Gli spazi interni e gli altri caratteri contano: `REQ 1` e `REQ1` sono ID diversi.
+- **Metodi di verifica** *(deciso da te).* La cella contiene uno o più metodi separati da virgole. Ogni metodo è confrontato senza maiuscole e minuscole e senza gli spazi ai bordi; più spazi di fila dentro un metodo valgono uno solo. Sono accettati:
+  - `T`: `T`, `Test`;
+  - `A`: `A`, `Analysis`;
+  - `I`: `I`, `Inspection`;
+  - `R`: `R`, `RoD`, `Review of Design`, `Review of Document`, `Review of Doc`.
+
+  Ogni altro valore, compreso un elemento vuoto (`T,,A`, `T,`), rifiuta il file. Un metodo ripetuto (`T, Test`) conta una volta. *Elemento vuoto e ripetizioni: scelta di Claude.*
+- **Errori di struttura** *(deciso da te).* Se il file non è leggibile o supera 5 MB, l'errore è uno solo. Se manca il foglio `Requirements`, l'intestazione è sbagliata o la versione non è quella attesa, si elencano solo questi errori e le righe non vengono controllate.
+- *Scelte di Claude:*
+  - l'intestazione di riga 1 deve essere identica a quella del template, maiuscole e spazi compresi;
+  - `_meta` B1 deve essere il numero `1`: il testo `"1"` non va bene;
+  - ogni cella è letta come il testo che mostra: per una formula, il suo risultato. ID e testo del requisito sono presi senza spazi ai bordi. Una cella con soli spazi è vuota;
+  - la lunghezza di un requisito si conta in caratteri Unicode, sul testo senza spazi ai bordi;
+  - un errore di cella riporta la riga di Excel e il nome della colonna.
+- **Celle unite** *(deciso da te il 2026-11-22, dopo il secondo giro di review di T-005).* In un intervallo di celle unite il valore sta solo nella cella in alto a sinistra, come in Excel. Ogni altra cella dell'intervallo è vuota. Quindi una riga unita e vuota viene ignorata, e un ID unito su `A2:A3` dà alla riga 3 l'errore di ID vuoto (V06).
+- **Righe oltre l'ultima di Excel** *(deciso da te il 2026-11-22, dopo il secondo giro di review di T-005).* Un file il cui foglio `Requirements` ha una riga numerata oltre 1 048 576, l'ultima riga di Excel, non è un `.xlsx` leggibile: errore V01, uno solo, e le righe non vengono controllate. Excel non produce file così: li produce solo chi li costruisce a mano, e leggerli bloccherebbe il server per minuti. *Scelta di Claude:* una riga numerata 0, o da 4 294 967 296 in su, exceljs 4.4.0 non la carica affatto, quindi per l'app non esiste e non serve un controllo (verificato il 2026-11-22: nessun errore, nessun rallentamento).
+- Il testo dei messaggi di errore mostrati nella pagina si decide con te quando si scrive il task della pagina. La validazione restituisce codice, riga, colonna e, per V07, i due ID.
 
 ### 8.4 La checklist
 
@@ -286,11 +311,34 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
   - Lo script viene quindi tolto: `npm start` resta l'unico modo previsto di avviare l'app, e i test lo usano già.
   - Il server di sviluppo (`next dev`), avviato a mano, scrive anche da solo un blocco di istruzioni in `AGENTS.md`. È un'altra ragione per non usarlo in questo progetto.
 - **Nome mostrato nella pagina:** "Requirements Reviewer", come nel titolo di questo design.
+- **Template** *(aggiunto il 2026-11-19, durante la scrittura di T-004).*
+  - La definizione del template (8.2) sta in `src/template/definition.ts`; il file `.xlsx` lo genera `src/template/generate.ts`.
+  - Il template si scarica da `GET /template`, con `Content-Type` del formato `.xlsx` e `Content-Disposition: attachment`.
+  - Libreria Excel: exceljs 4.4.0, l'ultima pubblicata, versione fissata in `package.json` come le altre.
+  - La validazione del file caricato (8.3) è la funzione `validateUpload` in `src/template/validate.ts`: riceve i byte del file e restituisce i requisiti oppure l'elenco degli errori. Non dipende dalla pagina né dalla chiamata all'AI. *(Aggiunto il 2026-11-19, durante la scrittura di T-005.)*
 - **PowerShell su Windows** *(aggiunta il 2026-11-18, dopo il BLOCKED di T-001).*
   - La policy di esecuzione predefinita di PowerShell (`Restricted`) blocca `npm.ps1`.
   - Task e test usano sempre `npm.cmd` e `npx.cmd`, che funzionano con qualunque policy.
   - Da PowerShell l'utente avvia l'app con `npm.cmd start`. Da cmd o da Git Bash basta `npm start`.
   - Il SUM lo riporterà nella sezione di installazione.
+
+### 8.11 Da coprire nei task successivi
+
+*Aggiunto il 2026-11-19, dalla review di sicurezza di T-005 (`docs/reviews/T-005-review.md`). Sono vincoli tecnici, scelte di Claude: non cambiano ciò che l'utente vede.*
+
+- **Lettura del file:** `validateUpload` legge solo le righe presenti nel file. Per una cella, usa un testo che è sempre una stringa, anche quando la cella ha un collegamento.
+- **Caricamento (route):**
+  - il limite di 5 MB vale prima di leggere tutto il corpo della richiesta;
+  - un errore imprevisto della validazione dà un messaggio generico, mai uno stack trace;
+  - la route rifiuta le richieste il cui `Origin` non è `http://localhost:3000` o `http://127.0.0.1:3000`. Il controllo dell'`Host` (8.8.2) non ferma un sito web che invia un modulo al server locale, e quel modulo farebbe partire chiamate AI a pagamento.
+- **Export:** si costruisce una cartella di lavoro nuova, con soli valori di testo. Formule, collegamenti e nomi definiti del file caricato non vengono mai copiati.
+- **Nome del file scaricato:** il nome originale viene ripulito da a capo, virgolette e separatori di percorso, e inviato con `filename*=UTF-8''…`. Non viene mai usato come percorso su disco.
+- **Pagina:**
+  - ID, testi e risposte dell'AI sono mostrati come testo, mai come HTML;
+  - l'elenco degli errori mostrato ha un limite.
+- **Risposte dell'AI:** sono dati non fidati. Il testo di un requisito può contenere istruzioni rivolte al modello: lo schema JSON valida la forma della risposta, e i valori vengono scritti solo come testo.
+- **Aperto:** un file `.xlsx` molto compresso (zip bomb) può ancora occupare molta memoria in fase di lettura. Per la V1 è accettato, perché l'app è locale e il file lo sceglie l'ingegnere. Un limite sulla dimensione decompressa resta una possibile aggiunta.
+- **Aperto** *(deciso da te il 2026-11-22, dopo il secondo giro di review di T-005).* Un intervallo unito che copre un'intera colonna (`A1:A1048576`, file da 7 KB) costa circa 600 MB di memoria dentro exceljs già in fase di lettura, prima della validazione; tre colonne circa 1 GB. Per la V1 è accettato, per la stessa ragione della zip bomb. Grazie alla regola sulle celle unite (8.3), la validazione non trasforma le righe coperte in requisiti.
 
 ## 9 Test attesi
 

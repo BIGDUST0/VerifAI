@@ -3,6 +3,7 @@ import { request } from "node:http";
 import { connect } from "node:net";
 import { networkInterfaces } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
+import ExcelJS from "exceljs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 describe("startup", () => {
@@ -133,6 +134,34 @@ describe("startup", () => {
       const response = await getWithHost(host, path);
       expect(response.status).toBe(403);
       expect(response.body).toBe("Forbidden");
+    }, 6000);
+  });
+
+  describe("template download", () => {
+    it("serves the template at /template", async () => {
+      expect(server.exitCode).toBe(null);
+      const response = await fetch("http://127.0.0.1:3000/template", {
+        signal: AbortSignal.timeout(5000),
+      });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      expect(response.headers.get("content-disposition")).toBe('attachment; filename="requirements-template-v1.xlsx"');
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(await response.arrayBuffer());
+      expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual(["Requirements", "_meta"]);
+      const sheet = workbook.getWorksheet("Requirements")!;
+      expect(sheet.getCell("A1").value).toBe("ID");
+      expect(sheet.getCell("B1").value).toBe("Requirement");
+      expect(sheet.getCell("C1").value).toBe("Verification Method");
+    }, 6000);
+
+    it("links the template from the page", async () => {
+      expect(server.exitCode).toBe(null);
+      const response = await fetch("http://127.0.0.1:3000/", {
+        signal: AbortSignal.timeout(5000),
+      });
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('<a href="/template">Download template</a>');
     }, 6000);
   });
 });

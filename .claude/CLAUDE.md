@@ -197,3 +197,4 @@ Codex's live in `.codex/agents/`: `frontend_developer`, `documentation_engineer`
 - **Documents:** write documents only in the folders listed under Who Writes Where. Never delete a spec, task, report, or review; they are the record.
 - **Language:** talk to your human partner in Italian unless they ask otherwise. Write specs in their language. Write tasks and reviews in English, like the code and the skills.
 - **Uncertainty:** say what you don't know. Never call work complete without checking it.
+- **Tests:** never write code directly (or when calling an agent) on disk c:. If some scripts are needed, write them in D:\VSCode\Projects\AI Agents\tests\scripts
