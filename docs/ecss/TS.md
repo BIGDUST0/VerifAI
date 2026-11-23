@@ -5,7 +5,7 @@
 | Document | TS |
 | DRD | ECSS-E-ST-10-06C (6 March 2009), Annex A |
 | Product | Requirements review application |
-| Issue / Revision | 1 / 4 |
+| Issue / Revision | 1 / 5 |
 | Date | 2026-11-22 |
 | Baseline | Version: V1 |
 | Owner | Claude |
@@ -20,6 +20,7 @@
 | 1 / 2 | 2026-11-19 | V1 | FUN-001: the downloaded template is named `requirements-template-v1.xlsx` (decided by the human partner while writing T-004) |
 | 1 / 3 | 2026-11-19 | V1 | Table 7-1: V07 ignores letter case, hyphens and full stops; V10 accepts method names and aliases in any letter case (decided by the human partner while writing T-005) |
 | 1 / 4 | 2026-11-22 | V1 | Table 7-1: V01 covers a row numbered above 1 048 576; the cells of a merged range other than the top-left one are empty (decided by the human partner after round 2 of the T-005 review) |
+| 1 / 5 | 2026-11-22 | V1 | Table 7-1: V12 added, a limit of 10 000 000 characters on the text of columns A, B and C (decided by the human partner after round 5 of the T-005 review) |
 
 ## How This Document Is Maintained
 
@@ -246,6 +247,7 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 | V09 | A `Requirement` is longer than 2000 characters |
 | V10 | A `Verification Method` holds a value other than one or more methods separated by commas, each method being one of `T`, `Test`, `A`, `Analysis`, `R`, `RoD`, `Review of Design`, `Review of Document`, `Review of Doc`, `I`, `Inspection`, compared without regard to letter case and to leading and trailing spaces |
 | V11 | It holds more than 500 requirement rows |
+| V12 | The cells in columns A, B and C of the rows below row 1 of sheet `Requirements` hold more than 10 000 000 characters in total, spaces included. When V12 applies, it is the only violation reported. |
 
 A requirement row is a row below row 1 not ignored under FUN-004.
 

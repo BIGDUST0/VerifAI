@@ -1,23 +1,26 @@
 ﻿# T-005 Report
 
-- **Task:** docs/tasks/T-005-validate-uploaded-file.md (revision 3)
+- **Task:** docs/tasks/T-005-validate-uploaded-file.md (revision 7)
 - **Status:** DONE
-- **Revision:** 3
+- **Revision:** 7
 
 ## Result
 
-The validator reads sparse sheets without allocating missing rows and converts hyperlinked rich-text cells to strings before validation.
+The validator counts the untrimmed text of columns A–C below the header and returns only V12 as soon as the total exceeds 10,000,000 UTF-16 code units.
 
 ## Preconditions
 
-The original task preconditions below were recorded in report revision 2 before creating the validator. This revision follows the After a Review procedure in AGENTS.md and uses the revision 2 validator as the baseline for AC14–AC16.
+Both preconditions required by revision 7 ran before any edits.
 
 | # | Result |
 |---|--------|
-| P1 | PASS: `npm.cmd test` exited 0; `Tests  13 passed (13)`. |
-| P2 | PASS: prescribed new-file existence check exited 0; `false`. |
-| P3 | PASS: prescribed definition-module check exited 0; `true`. |
-| P4 | PASS: prescribed loopback port check exited 0; `free`. |
+| P4 | PASS. Exit 0, output `free`. |
+| P5 | PASS. Exit 0, output `1`. |
+
+```powershell
+node -e "require('net').connect(3000,'127.0.0.1').on('connect',()=>{console.log('busy');process.exit(1)}).on('error',()=>console.log('free'))"
+node -e "console.log(require('exceljs').ValueType.Merge)"
+```
 
 ## Acceptance Criteria
 
@@ -37,14 +40,29 @@ Every new test is in `tests/template/validate.test.ts`, under `describe("validat
 | AC10 | PASS | All 21 named Table B cases passed in V2–V4, including aliases, whitespace, first-occurrence deduplication, an unassigned cell, and all rejected forms. |
 | AC11 | PASS | `reports V11 for 501 requirements` passed in V2–V4. |
 | AC12 | PASS | `accepts 500 requirements with an ignored empty row` passed in V2–V4; 500 entries, last Excel row 503. |
-| AC13 | PASS | All 13 pre-existing tests passed unchanged in V4 as part of the 57-test suite. |
+| AC13 | PASS | All 13 pre-existing tests passed unchanged in V4 as part of the 72-test suite. |
 | AC14 | PASS | `reads a file with a value in row 1048576 within 2000 ms` passed in V2–V4, returning exactly two entries with Excel row numbers 2 and 1048576. |
 | AC15 | PASS | `reads a hyperlinked rich-text ID as text` passed in V2–V4, returning the exact requirement object with ID `REQ-1`. |
 | AC16 | PASS | All five named Table C cases passed in V2–V4, covering a string, a number, undefined, null, and rich text. |
+| AC17 | PASS | `ignores an empty merged row` passed in V2–V4 and returned only the requirements on rows 2 and 4. |
+| AC18 | PASS | `reports V08 for an empty merged Requirement` passed in V2–V4 and returned only the specified V08 error. |
+| AC19 | PASS | `reads a merged ID below its top-left cell as empty` passed in V2–V4 and returned V06 for row 3. |
+| AC20 | PASS | `reports V01 for a row numbered 1048577` passed in V2–V4 and returned only V01. |
+| AC21 | PASS | `reports V01 for a row numbered 40000000 within 500 ms` passed in V2–V4. The measured validation call returned only V01 in less than 500 ms. |
+| AC22 | PASS | `reads cells without creating them` passed in V2–V4. The result contained exactly rows 2 and 4, and the spy recorded zero calls to `Row.getCell`. |
+| AC23 | PASS | V2–V4 returned only V12 for repeated long IDs in under 1000 ms. |
+| AC24 | PASS | V2–V4 returned only V12 for repeated long requirements in under 1000 ms. |
+| AC25 | PASS | V2–V4 returned only V12 for repeated long verification methods in under 1000 ms. |
+| AC26 | PASS | V2–V4 returned only V12 for repeated whitespace-only IDs in under 1000 ms. |
+| AC27 | PASS | V2–V4 returned only V12 for repeated rich-text requirements in under 500 ms. |
+| AC28 | PASS | V2–V4 returned only V12 for repeated hyperlinked rich-text methods in under 500 ms. |
+| AC29 | PASS | V2–V4 returned the expected V08 on row 3 at exactly 10,000,000 characters. |
+| AC30 | PASS | V2–V4 returned only V12 at 10,000,001 characters. |
+| AC31 | PASS | V2–V4 returned only V12 and discarded the earlier V06. |
 
 ## Verification
 
-All commands ran from the repository root after the revision 3 code and test changes. V7 ran after V4 completed.
+All commands ran from the repository root after the final changes. V7 ran after V4 completed.
 
 ### V1
 
@@ -67,9 +85,9 @@ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
 
 
  Test Files  1 passed (1)
-      Tests  44 passed (44)
-   Start at  23:25:51
-   Duration  2.55s (import 61%, tests 35%, transform 3%, worker 1%)
+      Tests  59 passed (59)
+   Start at  23:53:05
+   Duration  19.86s (tests 93%, import 7%)
 ```
 
 ### V3
@@ -85,9 +103,9 @@ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
 
 
  Test Files  2 passed (2)
-      Tests  47 passed (47)
-   Start at  22:06:23
-   Duration  9.35s (import 89%, tests 10%, transform 1%)
+      Tests  62 passed (62)
+   Start at  23:53:31
+   Duration  21.73s (tests 87%, import 12%)
 ```
 
 ### V4
@@ -105,13 +123,13 @@ Exit code: 0.
 
  RUN  v5.1.1 D:/VSCode/Projects/AI Agents
 
-(node:14124) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:15684) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 
  Test Files  3 passed (3)
-      Tests  57 passed (57)
-   Start at  22:06:27
-   Duration  23.96s (tests 73%, import 27%)
+      Tests  72 passed (72)
+   Start at  23:53:59
+   Duration  32.04s (tests 91%, import 8%)
 ```
 
 ### V5
@@ -155,90 +173,269 @@ free
 
 ## Red Run
 
-Command: `npx.cmd vitest run tests/template/validate.test.ts`. Exit code: 1.
+The command below exited 1 against the revision 6 implementation. The diff options limit how much of the large old error results Vitest prints. All 50 test cases for AC1–AC22 and the exact-limit case AC29 passed. AC23–AC28, AC30 and AC31 failed on the expected V12 result.
 
-The seven regression cases ran against the revision 2 validator before production changes. AC14 exceeded 2000 ms, AC15 threw when it called `.trim()` on a rich-text object, and the five AC16 cases failed because the helper was absent. The 37 existing validator tests passed. The original revision 2 red run had 37 missing-module failures and 13 existing tests passing.
+```powershell
+npx.cmd vitest run tests/template/validate.test.ts --diff.maxDepth=2 --diff.truncateThreshold=10
+```
 
 ```text
 RUN  v5.1.1 D:/VSCode/Projects/AI Agents
 
- ❯ tests/template/validate.test.ts (44 tests | 7 failed) 4062ms
-   ❯ validateUpload (44)
-     × reads a file with a value in row 1048576 within 2000 ms 3350ms
-     × reads a hyperlinked rich-text ID as text 48ms
-     × cellText returns a string as it is 1ms
-     × cellText returns a number as text 1ms
-     × cellText returns an empty string for un… 0ms
-     × cellText returns an empty string for nu… 0ms
-     × cellText joins rich text 0ms
+ ❯ tests/template/validate.test.ts (59 tests | 8 failed) 18565ms
+   ❯ validateUpload (59)
+     × checks 5000 rows sharing a 1000000-character ID within 1000 ms 460ms
+     × checks 498 rows sharing a 1000000-character Requirement within 1000 ms 114ms
+     × checks 5000 rows sharing a 1000000-character Verification Method within 1000 ms 394ms
+     × reports V12 for 5000 rows sharing a 1000000-space ID within 1000 ms 176ms
+     × checks 2500 rows sharing a two-run rich-text Requirement within 500 ms 5719ms
+     × checks 2500 rows sharing a hyperlinked two-run rich-text Verification Method within 500 ms 5765ms
+     × reports V12 for 10000001 characters 520ms
+     × reports only V12 when earlier rows have errors 445ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  tests/template/validate.test.ts > validateUpload > reads a file with a value in row 1048576 within 2000 ms
-TestTimeoutError: Test timed out in 2000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
- ❯ tests/template/validate.test.ts:203:3
-    201|   });
-    202|
-    203|   it("reads a file with a value in row 1048576 within 2000 ms", async …
-       |   ^
-    204|     const { workbook, requirements } = standardFile();
-    205|     setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+ FAIL  tests/template/validate.test.ts > validateUpload > checks 5000 rows sharing a 1000000-character ID within 1000 ms
+AssertionError: expected { ok: false, …(1) } to deeply equal { ok: false, …(1) }
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+- Expected
++ Received
 
- FAIL  tests/template/validate.test.ts > validateUpload > reads a hyperlinked rich-text ID as text
-TypeError: sheet.getCell(...).text.trim is not a function
- ❯ validateUpload src/template/validate.ts:73:43
-     71|   let requirementCount = 0;
-     72|   for (let row = 2; row <= sheet.rowCount; row++) {
-     73|     const id = sheet.getCell(row, 1).text.trim();
-       |                                           ^
-     74|     const text = sheet.getCell(row, 2).text.trim();
-     75|     const methodText = sheet.getCell(row, 3).text.trim();
- ❯ tests/template/validate.test.ts:223:12
+  {
+    "errors": [
+      [Object],
+-   ],
+-   "ok": false,
+- }
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
+... Diff result is truncated
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+ ❯ tests/template/validate.test.ts:327:20
+    325|     const result = await validateUpload(bytes);
+    326|     const elapsed = performance.now() - start;
+    327|     expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+       |                    ^
+    328|     expect(elapsed).toBeLessThan(1000);
+    329|   }, 15000);
 
- FAIL  tests/template/validate.test.ts > validateUpload > cellText returns a string as it is
- FAIL  tests/template/validate.test.ts > validateUpload > cellText returns a number as text
- FAIL  tests/template/validate.test.ts > validateUpload > cellText returns an empty string for un…
- FAIL  tests/template/validate.test.ts > validateUpload > cellText returns an empty string for nu…
- FAIL  tests/template/validate.test.ts > validateUpload > cellText joins rich text
-TypeError: cellText is not a function
- ❯ tests/template/validate.test.ts:236:12
-    234|     { name: "cellText joins rich text", cell: { text: { richText: [{ t…
-    235|   ])("$name", ({ cell, expected }) => {
-    236|     expect(cellText(cell)).toEqual(expected);
-       |            ^
-    237|   });
-    238| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ FAIL  tests/template/validate.test.ts > validateUpload > checks 498 rows sharing a 1000000-character Requirement within 1000 ms
+AssertionError: expected { ok: false, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+    "errors": [
+      [Object],
+-   ],
+-   "ok": false,
+- }
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
+... Diff result is truncated
+
+ ❯ tests/template/validate.test.ts:341:20
+    339|     const result = await validateUpload(bytes);
+    340|     const elapsed = performance.now() - start;
+    341|     expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+       |                    ^
+    342|     expect(elapsed).toBeLessThan(1000);
+    343|   }, 15000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/template/validate.test.ts > validateUpload > checks 5000 rows sharing a 1000000-character Verification Method within 1000 ms
+AssertionError: expected { ok: false, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+    "errors": [
+      [Object],
+-   ],
+-   "ok": false,
+- }
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
+... Diff result is truncated
+
+ ❯ tests/template/validate.test.ts:355:20
+    353|     const result = await validateUpload(bytes);
+    354|     const elapsed = performance.now() - start;
+    355|     expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+       |                    ^
+    356|     expect(elapsed).toBeLessThan(1000);
+    357|   }, 15000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/template/validate.test.ts > validateUpload > reports V12 for 5000 rows sharing a 1000000-space ID within 1000 ms
+AssertionError: expected { Object (ok, requirements) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "errors": [
++   "ok": true,
++   "requirements": [
+      [Object],
+    ],
+-   "ok": false,
+  }
+
+ ❯ tests/template/validate.test.ts:368:20
+    366|     const result = await validateUpload(bytes);
+    367|     const elapsed = performance.now() - start;
+    368|     expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+       |                    ^
+    369|     expect(elapsed).toBeLessThan(1000);
+    370|   }, 15000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/template/validate.test.ts > validateUpload > checks 2500 rows sharing a two-run rich-text Requirement within 500 ms
+AssertionError: expected { ok: false, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+    "errors": [
+      [Object],
+-   ],
+-   "ok": false,
+- }
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
+... Diff result is truncated
+
+ ❯ tests/template/validate.test.ts:385:20
+    383|     const result = await validateUpload(bytes);
+    384|     const elapsed = performance.now() - start;
+    385|     expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+       |                    ^
+    386|     expect(elapsed).toBeLessThan(500);
+    387|   }, 15000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/template/validate.test.ts > validateUpload > checks 2500 rows sharing a hyperlinked two-run rich-text Verification Method within 500 ms
+AssertionError: expected { ok: false, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+    "errors": [
+      [Object],
+-   ],
+-   "ok": false,
+- }
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
++     [Object],
+... Diff result is truncated
+
+ ❯ tests/template/validate.test.ts:402:20
+    400|     const result = await validateUpload(bytes);
+    401|     const elapsed = performance.now() - start;
+    402|     expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+       |                    ^
+    403|     expect(elapsed).toBeLessThan(500);
+    404|   }, 15000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/template/validate.test.ts > validateUpload > reports V12 for 10000001 characters
+AssertionError: expected { ok: false, errors: [ { …(3) } ] } to deeply equal { ok: false, …(1) }
+
+Compared values have no visual difference.
+
+ ❯ tests/template/validate.test.ts:419:69
+    417|     setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    418|     requirements.getCell("A3").value = "x".repeat(9999972);
+    419|     expect(await validateUpload(await workbook.xlsx.writeBuffer())).to…
+       |                                                                     ^
+    420|       ok: false, errors: [{ code: "V12" }],
+    421|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/template/validate.test.ts > validateUpload > reports only V12 when earlier rows have errors
+AssertionError: expected { ok: false, …(1) } to deeply equal { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+    "errors": [
+      [Object],
++     [Object],
+    ],
+    "ok": false,
+  }
+
+ ❯ tests/template/validate.test.ts:428:69
+    426|     setRow(requirements, 2, ["", "The system shall start.", "T"]);
+    427|     requirements.getCell("A3").value = "x".repeat(10000000);
+    428|     expect(await validateUpload(await workbook.xlsx.writeBuffer())).to…
+       |                                                                     ^
+    429|       ok: false, errors: [{ code: "V12" }],
+    430|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
 
 
  Test Files  1 failed (1)
-      Tests  7 failed | 37 passed (44)
-   Start at  23:25:04
-   Duration  6.18s (tests 72%, import 26%, transform 2%)
+      Tests  8 failed | 51 passed (59)
+   Start at  23:52:16
+   Duration  20.47s (tests 92%, import 7%)
 ```
 
 ## Iterations
 
-None. The first full verification run after both review fixes passed.
+None. The first full verification run after the review fix passed.
 
 ## Review Fixes
 
-- **Issue 1:** Use `findRow` and skip missing rows before reading cells, so the sparse-sheet scan avoids creating rows for the gaps.
-- **Issue 2:** Export `cellText` and use it for requirement headers and data cells, so ExcelJS hyperlink values are converted to strings before comparison or trimming.
+- **Round 5, issue 1.** Count the raw string length of each data cell in A, B and C in reading order. Return only V12 immediately when the total exceeds the limit, before reading the next cell or calculating values for the current row. AC23–AC31 cover the timing, boundary and error precedence.
 
 ## Files Changed
 
-- `src/template/validate.ts`: updated row access and text extraction.
-- `tests/template/validate.test.ts`: added the seven regression cases for AC14–AC16.
-- `docs/reports/T-005-report.md`: recorded the review fixes, regression results, and revision 3 verification.
+- `src/template/validate.ts` adds V12 to the error codes and checks the running text total after each cell.
+- `tests/template/validate.test.ts` updates AC23–AC28 for V12 and adds the three boundary and precedence cases.
+- `docs/reports/T-005-report.md` records revision 7 and its verification evidence.
 
 ## Notes
 
-The suite emitted the existing Node DEP0190 warning from the startup harness.
+The full suite emitted the existing Node DEP0190 warning from the startup harness.
 

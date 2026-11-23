@@ -1,0 +1,23 @@
+emptySi | 18513 B | 39 ms | heap +1.7 MB | {"ok":false,"errors":[{"code":"V10","row":3,"column":"Verification Method"}]}
+emptySiHl | 19093 B | 7 ms | heap +0.8 MB | {"ok":false,"errors":[{"code":"V08","row":3,"column":"Requirement"}]}
+phoneticOnly | 18490 B | 16 ms | heap +-3.2 MB | {"ok":false,"errors":[{"code":"V06","row":3,"column":"ID"}]}
+runNoT | 19100 B | 8 ms | heap +0.6 MB | {"ok":true,"requirements":[]}
+richThenT | 18480 B | 8 ms | heap +0.8 MB | {"ok":false,"errors":[{"code":"V06","row":3,"column":"ID"}]}
+errInlineRich | 19164 B | 6 ms | heap +0.6 MB | {"ok":true,"requirements":[{"row":3,"id":"[object Object]","text":"[object Object]","verific
+boolHl | 19145 B | 7 ms | heap +-5.4 MB | {"ok":true,"requirements":[{"row":3,"id":"true","text":"false","verificationMethods":[]}]}
+numHl | 19139 B | 6 ms | heap +0.6 MB | {"ok":true,"requirements":[{"row":3,"id":"NaN","text":"Infinity","verificationMethods":[]}]}
+emptyHl | 19150 B | 6 ms | heap +1.0 MB | {"ok":true,"requirements":[]}
+protoAddr | 19115 B | 4 ms | heap +0.6 MB | {"ok":false,"errors":[{"code":"V01"}]}
+ctorAddr | 18525 B | 3 ms | heap +0.6 MB | {"ok":false,"errors":[{"code":"V01"}]}
+ctorAddrA1 | 19145 B | 5 ms | heap +0.6 MB | {"ok":false,"errors":[{"code":"V08","row":3,"column":"Requirement"}]}
+formulaErrHl | 19239 B | 4 ms | heap +0.6 MB | {"ok":false,"errors":[{"code":"V10","row":3,"column":"Verification Method"}]}
+formulaNoV | 18486 B | 8 ms | heap +0.6 MB | {"ok":true,"requirements":[]}
+inlineRichArrTextProp | 19116 B | 9 ms | heap +0.8 MB | {"ok":false,"errors":[{"code":"V06","row":3,"column":"ID"}]}
+cellOtherRow | 18465 B | 4 ms | heap +0.5 MB | {"ok":false,"errors":[{"code":"V06","row":3,"column":"ID"}]}
+hugeCol | 18514 B | 11 ms | heap +2.9 MB | {"ok":false,"errors":[{"code":"V08","row":3,"column":"Requirement"}]}
+negRow | 18466 B | 6 ms | heap +0.6 MB | {"ok":true,"requirements":[]}
+noSst | 18086 B | 5 ms | heap +0.5 MB | {"ok":false,"errors":[{"code":"V04","row":1,"column":"ID"},{"code":"V04","row":1,"column":"Requireme
+dateStr | 19309 B | 6 ms | heap +0.9 MB | {"ok":false,"errors":[{"code":"V10","row":3,"column":"Verification Method"}]}
+mergeOverMeta | 7085 B | 4 ms | heap +0.6 MB | {"ok":false,"errors":[{"code":"V05"}]}
+headerMerge | 18462 B | 3 ms | heap +0.5 MB | {"ok":false,"errors":[{"code":"V04","row":1,"column":"Requirement"},{"code":"V04","row":1,"col
+headerHl | 19105 B | 9 ms | heap +-5.4 MB | {"ok":true,"requirements":[]}

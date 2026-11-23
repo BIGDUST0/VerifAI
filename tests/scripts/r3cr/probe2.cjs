@@ -1,0 +1,23 @@
+const ExcelJS = require("exceljs");
+const JSZip = require("jszip");
+const { validateUpload } = require("./build/validate.cjs");
+(async () => {
+  const wb = new ExcelJS.Workbook();
+  const r = wb.addWorksheet("Requirements");
+  r.getCell("A1").value = "ID"; r.getCell("B1").value = "Requirement"; r.getCell("C1").value = "Verification Method";
+  r.getCell("A2").value = "REQ-1"; r.getCell("B2").value = "s";
+  const m = wb.addWorksheet("_meta"); m.getCell("A1").value = "template_version"; m.getCell("B1").value = 1;
+  let buf = await wb.xlsx.writeBuffer();
+  const zip = await JSZip.loadAsync(buf);
+  let x = await zip.file("xl/worksheets/sheet1.xml").async("string");
+  x = x.replace(/<mergeCells[\s\S]*?<\/mergeCells>/, "").replace("</sheetData>", '</sheetData><mergeCells count="1"><mergeCell ref="D3:D1048576"/></mergeCells>');
+  zip.file("xl/worksheets/sheet1.xml", x);
+  buf = await zip.generateAsync({ type: "nodebuffer" });
+  console.log("bytes", buf.length);
+  let t = performance.now();
+  const w2 = new ExcelJS.Workbook(); await w2.xlsx.load(buf);
+  console.log("load only", Math.round(performance.now() - t), "ms", Math.round(process.memoryUsage().heapUsed / 1e6), "MB");
+  t = performance.now();
+  const res = await validateUpload(buf);
+  console.log("validateUpload", Math.round(performance.now() - t), "ms", JSON.stringify(res), Math.round(process.memoryUsage().heapUsed / 1e6), "MB");
+})();

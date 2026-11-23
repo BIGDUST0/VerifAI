@@ -150,6 +150,7 @@ Le righe completamente vuote sono ignorate.
   - un errore di cella riporta la riga di Excel e il nome della colonna.
 - **Celle unite** *(deciso da te il 2026-11-22, dopo il secondo giro di review di T-005).* In un intervallo di celle unite il valore sta solo nella cella in alto a sinistra, come in Excel. Ogni altra cella dell'intervallo è vuota. Quindi una riga unita e vuota viene ignorata, e un ID unito su `A2:A3` dà alla riga 3 l'errore di ID vuoto (V06).
 - **Righe oltre l'ultima di Excel** *(deciso da te il 2026-11-22, dopo il secondo giro di review di T-005).* Un file il cui foglio `Requirements` ha una riga numerata oltre 1 048 576, l'ultima riga di Excel, non è un `.xlsx` leggibile: errore V01, uno solo, e le righe non vengono controllate. Excel non produce file così: li produce solo chi li costruisce a mano, e leggerli bloccherebbe il server per minuti. *Scelta di Claude:* una riga numerata 0, o da 4 294 967 296 in su, exceljs 4.4.0 non la carica affatto, quindi per l'app non esiste e non serve un controllo (verificato il 2026-11-22: nessun errore, nessun rallentamento).
+- **Troppo testo, V12** *(deciso da te il 2026-11-22, dopo il quinto giro di review di T-005).* Se le celle delle colonne A, B e C, dalla riga 2 in giù, contengono in totale più di 10 000 000 di caratteri, spazi compresi, il file è rifiutato con V12. È l'unico errore riportato. Un file legittimo ne contiene al massimo circa 1,1 milioni (500 requisiti da 2000 caratteri). La regola chiude in un colpo solo la classe di problemi dei giri 3–5: un testo lungo ripetuto in migliaia di righe, in qualunque forma il file lo memorizzi, costava secondi o minuti di calcolo. *Scelte di Claude:* si conta la lunghezza del testo di ogni cella così come viene letto, prima di togliere gli spazi ai bordi, in unità UTF-16 (`length` di JavaScript); la riga 1 non conta; il conteggio si controlla dopo ogni cella letta, e appena supera il limite la validazione si ferma.
 - Il testo dei messaggi di errore mostrati nella pagina si decide con te quando si scrive il task della pagina. La validazione restituisce codice, riga, colonna e, per V07, i due ID.
 
 ### 8.4 La checklist
@@ -327,6 +328,10 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
 *Aggiunto il 2026-11-19, dalla review di sicurezza di T-005 (`docs/reviews/T-005-review.md`). Sono vincoli tecnici, scelte di Claude: non cambiano ciò che l'utente vede.*
 
 - **Lettura del file:** `validateUpload` legge solo le righe presenti nel file. Per una cella, usa un testo che è sempre una stringa, anche quando la cella ha un collegamento.
+  - *Aggiunto il 2026-11-22, dal terzo giro di review di T-005.* Legge solo le celle presenti, senza crearne di nuove: una riga senza celle, o creata da un intervallo unito fuori dalle colonne A–C, non costa memoria.
+  - Nella stessa chiamata, ogni valore ricavato da un testo (testo senza spazi ai bordi, chiave dell'ID, lunghezza, metodi) si calcola una volta sola per ogni testo distinto. Un testo lungo ripetuto in migliaia di righe, come permettono le stringhe condivise del formato `.xlsx`, costa quindi come una riga sola.
+  - *Aggiunto dopo il quarto giro di review di T-005.* Lo stesso vale per un testo formattato (rich text), anche dentro un collegamento: il suo testo si ricava una volta sola per ogni testo formattato distinto, senza ricostruirlo a ogni riga.
+- **Elenco degli errori (route):** la route limita il numero di errori e la lunghezza di ogni ID prima di serializzare il risultato. Un ID può essere lungo quanto il file, e l'elenco può contenere migliaia di errori.
 - **Caricamento (route):**
   - il limite di 5 MB vale prima di leggere tutto il corpo della richiesta;
   - un errore imprevisto della validazione dà un messaggio generico, mai uno stack trace;
@@ -339,6 +344,11 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
 - **Risposte dell'AI:** sono dati non fidati. Il testo di un requisito può contenere istruzioni rivolte al modello: lo schema JSON valida la forma della risposta, e i valori vengono scritti solo come testo.
 - **Aperto:** un file `.xlsx` molto compresso (zip bomb) può ancora occupare molta memoria in fase di lettura. Per la V1 è accettato, perché l'app è locale e il file lo sceglie l'ingegnere. Un limite sulla dimensione decompressa resta una possibile aggiunta.
 - **Aperto** *(deciso da te il 2026-11-22, dopo il secondo giro di review di T-005).* Un intervallo unito che copre un'intera colonna (`A1:A1048576`, file da 7 KB) costa circa 600 MB di memoria dentro exceljs già in fase di lettura, prima della validazione; tre colonne circa 1 GB. Per la V1 è accettato, per la stessa ragione della zip bomb. Grazie alla regola sulle celle unite (8.3), la validazione non trasforma le righe coperte in requisiti.
+- **Aperto** *(deciso da te il 2026-11-23, dopo il sesto giro di review di T-005).* Restano due costi di calcolo, limitati dalla regola V12 (8.3) e quindi accettati per la V1, per la stessa ragione della zip bomb:
+  - un file costruito a mano con centinaia di ID distinti lunghi più di 16 383 caratteri: V8 calcola l'hash di stringhe così lunghe solo dalla lunghezza, e le ricerche nelle tabelle interne diventano lente. Caso peggiore misurato: circa 2,3 s per un file da 25 KB;
+  - una sola cella vicina al limite di V12: il conteggio dei caratteri Unicode per V09 costa circa 1,6 s e 324 MB di memoria temporanea per un file da 36 KB.
+
+  Correzioni possibili, se un giorno servissero: togliere le cache per testo, ridondanti con V12; indicizzare gli ID con un'impronta a lunghezza fissa; contare V09 senza costruire un array.
 
 ## 9 Test attesi
 

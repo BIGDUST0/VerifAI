@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cellText, validateUpload } from "../../src/template/validate";
 
 describe("validateUpload", () => {
@@ -234,5 +234,199 @@ describe("validateUpload", () => {
     { name: "cellText joins rich text", cell: { text: { richText: [{ text: "REQ" }, { text: "-1" }] } }, expected: "REQ-1" },
   ])("$name", ({ cell, expected }) => {
     expect(cellText(cell)).toEqual(expected);
+  });
+
+  it("ignores an empty merged row", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    setRow(requirements, 4, ["REQ-2", "The system shall stop.", "T"]);
+    requirements.mergeCells("A3:C3");
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: true,
+      requirements: [
+        { row: 2, id: "REQ-1", text: "The system shall start.", verificationMethods: ["T"] },
+        { row: 4, id: "REQ-2", text: "The system shall stop.", verificationMethods: ["T"] },
+      ],
+    });
+  });
+
+  it("reports V08 for an empty merged Requirement", async () => {
+    const { workbook, requirements } = standardFile();
+    requirements.getCell("A2").value = "REQ-1";
+    requirements.mergeCells("B2:C2");
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false, errors: [{ code: "V08", row: 2, column: "Requirement" }],
+    });
+  });
+
+  it("reads a merged ID below its top-left cell as empty", async () => {
+    const { workbook, requirements } = standardFile();
+    requirements.mergeCells("A2:A3");
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    requirements.getCell("B3").value = "The system shall stop.";
+    requirements.getCell("C3").value = "T";
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false, errors: [{ code: "V06", row: 3, column: "ID" }],
+    });
+  });
+
+  it("reports V01 for a row numbered 1048577", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    setRow(requirements, 1048577, ["REQ-2", "The system shall stop.", "T"]);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false, errors: [{ code: "V01" }],
+    });
+  });
+
+  it("reports V01 for a row numbered 40000000 within 500 ms", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    setRow(requirements, 40000000, ["REQ-2", "The system shall stop.", "T"]);
+    const bytes = await workbook.xlsx.writeBuffer();
+    const start = performance.now();
+    const result = await validateUpload(bytes);
+    const elapsed = performance.now() - start;
+    expect(result).toEqual({ ok: false, errors: [{ code: "V01" }] });
+    expect(elapsed).toBeLessThan(500);
+  }, 15000);
+
+  it("reads cells without creating them", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    setRow(requirements, 4, ["REQ-2", "The system shall stop.", "T"]);
+    requirements.mergeCells("A3:C3");
+    for (let row = 5; row <= 20; row++) requirements.getRow(row).height = 30;
+    const bytes = await workbook.xlsx.writeBuffer();
+    const rowPrototype = Object.getPrototypeOf(new ExcelJS.Workbook().addWorksheet("probe").getRow(1));
+    const spy = vi.spyOn(rowPrototype, "getCell");
+    try {
+      expect(await validateUpload(bytes)).toEqual({
+        ok: true,
+        requirements: [
+          { row: 2, id: "REQ-1", text: "The system shall start.", verificationMethods: ["T"] },
+          { row: 4, id: "REQ-2", text: "The system shall stop.", verificationMethods: ["T"] },
+        ],
+      });
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("checks 5000 rows sharing a 1000000-character ID within 1000 ms", async () => {
+    const { workbook, requirements } = standardFile();
+    const long = "a".repeat(1000000);
+    for (let row = 3; row <= 5002; row++) {
+      setRow(requirements, row, [long, "The system shall start.", "T"]);
+    }
+    const bytes = await workbook.xlsx.writeBuffer();
+    const start = performance.now();
+    const result = await validateUpload(bytes);
+    const elapsed = performance.now() - start;
+    expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+    expect(elapsed).toBeLessThan(1000);
+  }, 15000);
+
+  it("checks 498 rows sharing a 1000000-character Requirement within 1000 ms", async () => {
+    const { workbook, requirements } = standardFile();
+    const long = "a".repeat(1000000);
+    for (let row = 3; row <= 500; row++) {
+      setRow(requirements, row, [`REQ-${row}`, long, "T"]);
+    }
+    const bytes = await workbook.xlsx.writeBuffer();
+    const start = performance.now();
+    const result = await validateUpload(bytes);
+    const elapsed = performance.now() - start;
+    expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+    expect(elapsed).toBeLessThan(1000);
+  }, 15000);
+
+  it("checks 5000 rows sharing a 1000000-character Verification Method within 1000 ms", async () => {
+    const { workbook, requirements } = standardFile();
+    const long = "a".repeat(1000000);
+    for (let row = 3; row <= 5002; row++) {
+      setRow(requirements, row, [`REQ-${row}`, "The system shall start.", long]);
+    }
+    const bytes = await workbook.xlsx.writeBuffer();
+    const start = performance.now();
+    const result = await validateUpload(bytes);
+    const elapsed = performance.now() - start;
+    expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+    expect(elapsed).toBeLessThan(1000);
+  }, 15000);
+
+  it("reports V12 for 5000 rows sharing a 1000000-space ID within 1000 ms", async () => {
+    const { workbook, requirements } = standardFile();
+    const long = " ".repeat(1000000);
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    for (let row = 3; row <= 5002; row++) setRow(requirements, row, [long]);
+    const bytes = await workbook.xlsx.writeBuffer();
+    const start = performance.now();
+    const result = await validateUpload(bytes);
+    const elapsed = performance.now() - start;
+    expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+    expect(elapsed).toBeLessThan(1000);
+  }, 15000);
+
+  it("checks 2500 rows sharing a two-run rich-text Requirement within 500 ms", async () => {
+    const { workbook, requirements } = standardFile();
+    const half = "a".repeat(500000);
+    const rich = { richText: [{ text: half }, { text: half }] };
+    for (let row = 3; row <= 2502; row++) {
+      requirements.getCell(row, 1).value = `REQ-${row}`;
+      requirements.getCell(row, 2).value = rich;
+      requirements.getCell(row, 3).value = "T";
+    }
+    const bytes = await workbook.xlsx.writeBuffer();
+    const start = performance.now();
+    const result = await validateUpload(bytes);
+    const elapsed = performance.now() - start;
+    expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+    expect(elapsed).toBeLessThan(500);
+  }, 15000);
+
+  it("checks 2500 rows sharing a hyperlinked two-run rich-text Verification Method within 500 ms", async () => {
+    const { workbook, requirements } = standardFile();
+    const half = "a".repeat(500000);
+    const rich = { richText: [{ text: half }, { text: half }] };
+    const link = { text: rich, hyperlink: "http://example.com" } as unknown as ExcelJS.CellHyperlinkValue;
+    for (let row = 3; row <= 2502; row++) {
+      setRow(requirements, row, [`REQ-${row}`, "The system shall start."]);
+      requirements.getCell(row, 3).value = link;
+    }
+    const bytes = await workbook.xlsx.writeBuffer();
+    const start = performance.now();
+    const result = await validateUpload(bytes);
+    const elapsed = performance.now() - start;
+    expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+    expect(elapsed).toBeLessThan(500);
+  }, 15000);
+
+  it("does not report V12 for exactly 10000000 characters", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    requirements.getCell("A3").value = "x".repeat(9999971);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false, errors: [{ code: "V08", row: 3, column: "Requirement" }],
+    });
+  });
+
+  it("reports V12 for 10000001 characters", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    requirements.getCell("A3").value = "x".repeat(9999972);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false, errors: [{ code: "V12" }],
+    });
+  });
+
+  it("reports only V12 when earlier rows have errors", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["", "The system shall start.", "T"]);
+    requirements.getCell("A3").value = "x".repeat(10000000);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false, errors: [{ code: "V12" }],
+    });
   });
 });

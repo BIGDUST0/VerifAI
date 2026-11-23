@@ -6,7 +6,7 @@
 | T-002 | [Reject requests with a foreign `Host` header](T-002-reject-foreign-host-header.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | DES-008 | T-001 | APPROVED |
 | T-003 | [Remove the development server script](T-003-remove-dev-script.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | DES-009 | T-002 | APPROVED |
 | T-004 | [Serve the requirements template for download](T-004-download-template.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-001, DES-002 | T-003 | APPROVED |
-| T-005 | [Validate an uploaded requirements file](T-005-validate-uploaded-file.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002, FUN-003, FUN-004 | T-004 | IN PROGRESS |
+| T-005 | [Validate an uploaded requirements file](T-005-validate-uploaded-file.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002, FUN-003, FUN-004 | T-004 | APPROVED |
 
 ## V1 plan
 

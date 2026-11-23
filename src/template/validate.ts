@@ -9,7 +9,7 @@ export type UploadedRequirement = {
   verificationMethods: VerificationMethod[];
 };
 export type ValidationError = {
-  code: "V01" | "V02" | "V03" | "V04" | "V05" | "V06" | "V07" | "V08" | "V09" | "V10" | "V11";
+  code: "V01" | "V02" | "V03" | "V04" | "V05" | "V06" | "V07" | "V08" | "V09" | "V10" | "V11" | "V12";
   row?: number;
   column?: string;
   id?: string;
@@ -20,7 +20,8 @@ export type ValidationResult =
   | { ok: true; requirements: UploadedRequirement[] }
   | { ok: false; errors: ValidationError[] };
 
-export function cellText(cell: { text: unknown }): string {
+export function cellText(cell: { type?: ExcelJS.ValueType; text: unknown }): string {
+  if (cell.type === ExcelJS.ValueType.Merge) return "";
   const v = cell.text;
   if (typeof v === "string") return v;
   if (v === null || v === undefined) return "";
@@ -28,6 +29,17 @@ export function cellText(cell: { text: unknown }): string {
     return v.richText.map((part) => part.text).join("");
   }
   return String(v);
+}
+
+function cacheByText<T>(compute: (text: string) => T): (text: string) => T {
+  const values = new Map<string, T>();
+  return (text) => {
+    const cached = values.get(text);
+    if (cached !== undefined) return cached;
+    const value = compute(text);
+    values.set(text, value);
+    return value;
+  };
 }
 
 const methodAliases = new Map<string, VerificationMethod>([
@@ -59,14 +71,36 @@ export async function validateUpload(bytes: ArrayBuffer): Promise<ValidationResu
     return { ok: false, errors: [{ code: "V01" }] };
   }
 
-  const errors: ValidationError[] = [];
   const sheet = workbook.getWorksheet(REQUIREMENTS_SHEET);
+  if (sheet && sheet.rowCount > 1048576) return { ok: false, errors: [{ code: "V01" }] };
+
+  const richTextByObject = new Map<object, string>();
+  function readCellText(row: ExcelJS.Row | undefined, column: number): string {
+    const cell = row?.findCell(column);
+    if (!cell) return "";
+
+    let key: unknown;
+    if (cell.type === ExcelJS.ValueType.RichText) {
+      key = cell.value;
+    } else if (cell.type === ExcelJS.ValueType.Hyperlink) {
+      key = cell.text;
+    }
+    if (typeof key !== "object" || key === null) return cellText(cell);
+
+    const cached = richTextByObject.get(key);
+    if (cached !== undefined) return cached;
+    const text = cellText(cell);
+    richTextByObject.set(key, text);
+    return text;
+  }
+
+  const errors: ValidationError[] = [];
   if (!sheet) {
     errors.push({ code: "V03" });
   } else {
     const headerRow = sheet.findRow(1);
     TEMPLATE_COLUMNS.forEach((column, index) => {
-      if (cellText(headerRow?.getCell(index + 1) ?? { text: "" }) !== column.header) {
+      if (readCellText(headerRow, index + 1) !== column.header) {
         errors.push({ code: "V04", row: 1, column: column.header });
       }
     });
@@ -79,20 +113,39 @@ export async function validateUpload(bytes: ArrayBuffer): Promise<ValidationResu
   const [idColumn, textColumn, methodColumn] = TEMPLATE_COLUMNS;
   const requirements: UploadedRequirement[] = [];
   const firstIds = new Map<string, { row: number; id: string }>();
+  const trimText = cacheByText((text) => text.trim());
+  const idKey = cacheByText((id) => id.toLowerCase().replace(/[-.]/g, ""));
+  const codePointCount = cacheByText((text) => [...text].length);
+  const verificationMethodsFor = cacheByText(parseMethods);
+  const maxTextLength = 10_000_000;
+  let totalTextLength = 0;
   let requirementCount = 0;
   for (let row = 2; row <= sheet.rowCount; row++) {
     const currentRow = sheet.findRow(row);
     if (!currentRow) continue;
-    const id = cellText(currentRow.getCell(1)).trim();
-    const text = cellText(currentRow.getCell(2)).trim();
-    const methodText = cellText(currentRow.getCell(3)).trim();
+
+    const rawId = readCellText(currentRow, 1);
+    totalTextLength += rawId.length;
+    if (totalTextLength > maxTextLength) return { ok: false, errors: [{ code: "V12" }] };
+
+    const rawText = readCellText(currentRow, 2);
+    totalTextLength += rawText.length;
+    if (totalTextLength > maxTextLength) return { ok: false, errors: [{ code: "V12" }] };
+
+    const rawMethodText = readCellText(currentRow, 3);
+    totalTextLength += rawMethodText.length;
+    if (totalTextLength > maxTextLength) return { ok: false, errors: [{ code: "V12" }] };
+
+    const id = trimText(rawId);
+    const text = trimText(rawText);
+    const methodText = trimText(rawMethodText);
     if (id === "" && text === "" && methodText === "") continue;
     requirementCount++;
 
     if (id === "") {
       errors.push({ code: "V06", row, column: idColumn.header });
     } else {
-      const key = id.toLowerCase().replace(/[-.]/g, "");
+      const key = idKey(id);
       const first = firstIds.get(key);
       if (first) {
         errors.push({
@@ -104,12 +157,12 @@ export async function validateUpload(bytes: ArrayBuffer): Promise<ValidationResu
       }
     }
     if (text === "") errors.push({ code: "V08", row, column: textColumn.header });
-    if ([...text].length > 2000) errors.push({ code: "V09", row, column: textColumn.header });
-    const verificationMethods = parseMethods(methodText);
+    if (codePointCount(text) > 2000) errors.push({ code: "V09", row, column: textColumn.header });
+    const verificationMethods = verificationMethodsFor(methodText);
     if (verificationMethods === null) {
       errors.push({ code: "V10", row, column: methodColumn.header });
     } else {
-      requirements.push({ row, id, text, verificationMethods });
+      requirements.push({ row, id, text, verificationMethods: [...verificationMethods] });
     }
   }
   if (requirementCount > 500) errors.push({ code: "V11" });
