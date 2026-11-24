@@ -1,0 +1,2 @@
+export const STATUS_THRESHOLDS = { yellowFrom: 60, greenFrom: 85 } as const;
+const x = 600 + 850;

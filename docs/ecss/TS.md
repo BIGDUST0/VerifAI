@@ -5,8 +5,8 @@
 | Document | TS |
 | DRD | ECSS-E-ST-10-06C (6 March 2009), Annex A |
 | Product | Requirements review application |
-| Issue / Revision | 1 / 5 |
-| Date | 2026-11-22 |
+| Issue / Revision | 1 / 6 |
+| Date | 2026-11-23 |
 | Baseline | Version: V1 |
 | Owner | Claude |
 
@@ -21,6 +21,7 @@
 | 1 / 3 | 2026-11-19 | V1 | Table 7-1: V07 ignores letter case, hyphens and full stops; V10 accepts method names and aliases in any letter case (decided by the human partner while writing T-005) |
 | 1 / 4 | 2026-11-22 | V1 | Table 7-1: V01 covers a row numbered above 1 048 576; the cells of a merged range other than the top-left one are empty (decided by the human partner after round 2 of the T-005 review) |
 | 1 / 5 | 2026-11-22 | V1 | Table 7-1: V12 added, a limit of 10 000 000 characters on the text of columns A, B and C (decided by the human partner after round 5 of the T-005 review) |
+| 1 / 6 | 2026-11-23 | V1 | Table 7-2 rule 4: any whitespace separates the words of a term; FUN-007: terms reported once each, in order of first occurrence (decided by the human partner while writing T-006) |
 
 ## How This Document Is Maintained
 
@@ -135,7 +136,7 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 |----|-------------|--------|-----------|-----------|---------------|--------|
 | FUN-005 | The application shall set check C1 to PASS when the requirement text contains the word `shall` at least once, compared without regard to letter case, and to FAIL otherwise. | T | LP-2 | none | ECSS-E-ST-10-06C 8.3.2a | 8.4 |
 | FUN-006 | The application shall set check C2 to FAIL when the requirement text contains at least one term of Table 7-2 under the matching rules of Table 7-2, and to PASS otherwise. | T | LP-2 | none | ECSS-E-ST-10-06C 8.3.3 | 8.4 |
-| FUN-007 | The application shall report, for each requirement where C2 is FAIL, every term of Table 7-2 found in its text. | T | LP-2 | none | The engineer sees what to remove | 8.4 |
+| FUN-007 | The application shall report, for each requirement where C2 is FAIL, every term of Table 7-2 found in its text, each once, in the order of its first occurrence in the text. | T | LP-2 | none | The engineer sees what to remove | 8.4 |
 | FUN-008 | The application shall set check C3 to PASS when the Verification Method cell holds at least one method, and to FAIL when it is empty. | T | LP-2 | none | ECSS-E-ST-10-06C 8.2.9a | 8.4 |
 
 **AI checks and suggestions**
@@ -261,7 +262,7 @@ Matching rules:
 1. Letter case is ignored.
 2. Only the exact form matches: `adequately` does not match `adequate`.
 3. A term matches only as whole words: `goal` does not match inside `goalkeeper`.
-4. A term of several words matches the same words in sequence, separated by one or more spaces.
+4. A term of several words matches the same words in sequence, separated by one or more whitespace characters: spaces, tabs, line breaks or non-breaking spaces.
 5. `and/or` matches with its slash; `etc.` matches with its full stop.
 
 #### Table 7-3: Checks judged by the AI service

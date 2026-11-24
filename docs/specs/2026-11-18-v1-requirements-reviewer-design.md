@@ -180,6 +180,14 @@ Regole di confronto:
 
 Ogni termine trovato è riportato nella spiegazione. *Varianti escluse: scelta di Claude.*
 
+**Dettaglio di C1–C2** *(aggiunto il 2026-11-23, durante la scrittura di T-006).*
+- **Separatori** *(deciso da te).* Le parole di un termine di più parole possono essere separate da qualsiasi spazio bianco: spazi, tabulazioni, a capo (Alt+Invio in Excel), spazi non separabili. "as far⏎as possible" è trovato.
+- **Ordine** *(deciso da te).* I termini trovati sono elencati una volta ciascuno, nell'ordine della loro prima comparsa nel testo, scritti come nella lista ECSS (minuscolo).
+- *Scelte di Claude:*
+  - "parola intera" vale per C1 e C2: il carattere prima e quello dopo la corrispondenza non sono lettere, cifre o trattino basso (`_`). Quindi "marshalling", "shallow" e "shall_flag" non contengono "shall"; "shall." e "shall-" sì. Per `etc.`, che finisce con un punto, si controlla solo il carattere prima;
+  - i controlli lavorano sul testo del requisito senza spazi ai bordi, come lo restituisce la validazione (8.3); C3 guarda i metodi già letti dalla validazione: almeno uno → `PASS`.
+- **Grafia britannica** *(deciso da te il 2026-11-23, dopo la review di T-006).* La lista ECSS ha `optimize`, `minimize`, `maximize` in grafia americana. `optimise`, `minimise`, `maximise` sono accettati: C2 non li segnala.
+
 **Controlli dell'AI** (giudizio):
 
 | Codice | Controllo | Clausola | Può essere N/A |
@@ -222,6 +230,10 @@ Per ogni `FAIL` l'AI scrive una frase che spiega cosa non va in quel requisito.
 - Le soglie sono definite in un solo punto del codice. Sono un punto di partenza, da regolare con l'uso.
 - Il calcolo è fatto dal codice, non dall'AI.
 - **Un requisito non valutato dall'AI** (8.8) ha status `NOT EVALUATED`, colore grigio e nessuno score. Non è mai verde: "tutti verdi" significa che ogni requisito è `GREEN`. *Scelta di Claude.*
+- *Scelte di Claude, aggiunte il 2026-11-23 durante la scrittura di T-007:*
+  - lo score si calcola con interi, `floor((200 × PASS + totale) / (2 × totale))`, che arrotonda le metà per eccesso senza errori di virgola mobile. Con risposte valide il totale va da 9 a 12 (C1–C3 non sono mai `N/A`), quindi non è mai zero;
+  - le soglie sono la costante `STATUS_THRESHOLDS` (`yellowFrom: 60`, `greenFrom: 85`) in `src/checks/score.ts`, l'unico punto in cui sono scritte (DES-003);
+  - la funzione dello score riceve i risultati dell'AI già validati, o nessun risultato. Controllare che `N/A` compaia solo dove è ammesso spetta alla validazione della risposta (8.8, FUN-009), non allo score.
 
 ### 8.6 Suggerimenti
 
@@ -317,6 +329,8 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
   - Il template si scarica da `GET /template`, con `Content-Type` del formato `.xlsx` e `Content-Disposition: attachment`.
   - Libreria Excel: exceljs 4.4.0, l'ultima pubblicata, versione fissata in `package.json` come le altre.
   - La validazione del file caricato (8.3) è la funzione `validateUpload` in `src/template/validate.ts`: riceve i byte del file e restituisce i requisiti oppure l'elenco degli errori. Non dipende dalla pagina né dalla chiamata all'AI. *(Aggiunto il 2026-11-19, durante la scrittura di T-005.)*
+- **Controlli del codice** *(aggiunto il 2026-11-23, durante la scrittura di T-006).* C1–C3 (8.4) sono la funzione `runCodeChecks` in `src/checks/code-checks.ts`: riceve testo e metodi di un requisito validato e restituisce i tre esiti e i termini vietati trovati. Non dipende dalla pagina né dall'AI.
+- **Score e status** *(aggiunto il 2026-11-23, durante la scrittura di T-007).* La funzione `scoreRequirement` in `src/checks/score.ts` riceve gli esiti di C1–C3 e quelli di A1–A8 e S1 (o nessun risultato dell'AI) e restituisce status e score (8.5). Lo stesso modulo definisce il tipo dei risultati dell'AI, che la chiamata all'AI (8.8) userà.
 - **PowerShell su Windows** *(aggiunta il 2026-11-18, dopo il BLOCKED di T-001).*
   - La policy di esecuzione predefinita di PowerShell (`Restricted`) blocca `npm.ps1`.
   - Task e test usano sempre `npm.cmd` e `npx.cmd`, che funzionano con qualunque policy.
