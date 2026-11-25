@@ -39,10 +39,10 @@ L'ingegnere corregge l'Excel fuori dall'app e lo ricarica, finché tutti i requi
 - Mappare le colonne di un Excel qualsiasi: si usa solo il template.
 - Requisiti in lingue diverse dall'inglese.
 - Più utenti, condivisione, account, sincronizzazione.
-- Modello AI locale: è la V1.1.
+- Modello AI locale: è la V1.2. *(Rinumerata il 2026-11-25: la V1.1 è la tracciabilità, `docs/specs/2026-11-25-v1.1-traceability-design.md`.)*
 - Generazione di test case e procedure: è la V2.
 - Storico delle revisioni o confronto tra giri. La memoria dei verdetti (8.8.3) ricorda solo l'ultimo verdetto di ogni testo e non mostra differenze.
-- Controlli che richiedono dati non presenti nel template (giustificazione, tracciabilità verso requisiti padre: ECSS-E-ST-10-06C 8.2.2, 8.2.3).
+- Controlli di giustificazione e di tracciabilità verso i requisiti padre (ECSS-E-ST-10-06C 8.2.2, 8.2.3). La colonna `Traceability` è nel template (8.2), ma la revisione non la valuta e non la manda all'AI. La usa solo il controllo di copertura della V1.1. *(Rivisto il 2026-11-25, deciso da te.)*
 
 ## 5 Anti-obiettivi
 
@@ -57,7 +57,7 @@ Sarebbe un fallimento anche se funzionasse:
 - Applicazione locale: web app servita su `127.0.0.1`.
 - TypeScript, Next.js. Scelta tua, vedi sezione 7.
 - Servizio AI esterno (Anthropic Claude API). I requisiti non sono classificati.
-- La chiamata al modello sta dietro un'unica interfaccia, così la V1.1 può sostituire il fornitore senza toccare il resto.
+- La chiamata al modello sta dietro un'unica interfaccia, così la V1.2 può sostituire il fornitore senza toccare il resto.
 - Requisiti in inglese.
 
 ## 7 Approcci considerati
@@ -107,6 +107,9 @@ Un foglio `Requirements`, intestazione in riga 1, un requisito per riga.
 | `ID` | sì | Identificatore unico del requisito, testo libero |
 | `Requirement` | sì | Testo del requisito, in inglese |
 | `Verification Method` | no | Uno o più tra `T`, `A`, `R`, `I`, separati da virgola (es. `T, A`). Vuoto se non ancora deciso |
+| `Traceability` | no | ID dei requisiti cliente da cui discende il requisito. Nella V1 è testo libero: la revisione non lo legge e non lo controlla. Lo usa la V1.1 |
+
+**Colonna `Traceability`** *(aggiunta il 2026-11-25, decisa da te).* Il template dell'ingegnere è uno solo per tutte le versioni, così l'ingegnere non cambia mai file. La colonna entra quindi già nella V1, nella versione 1 del template: la V1 non è ancora stata rilasciata, e nessun file v1 senza la colonna è in uso. La revisione la ignora. Nell'Excel revisionato resta tra le colonne originali, e le colonne aggiunte (8.7) vengono dopo. Una riga con la sola colonna `Traceability` compilata non è vuota (8.3): ha gli errori di ID e testo vuoti (V06, V08). *Scelta di Claude.* Come si legge la cella lo dice la spec della V1.1 (§ 7.2).
 
 I metodi seguono ECSS-E-ST-10-02C: `T` test, `A` analysis, `R` review of design, `I` inspection.
 
@@ -150,7 +153,7 @@ Le righe completamente vuote sono ignorate.
   - un errore di cella riporta la riga di Excel e il nome della colonna.
 - **Celle unite** *(deciso da te il 2026-11-22, dopo il secondo giro di review di T-005).* In un intervallo di celle unite il valore sta solo nella cella in alto a sinistra, come in Excel. Ogni altra cella dell'intervallo è vuota. Quindi una riga unita e vuota viene ignorata, e un ID unito su `A2:A3` dà alla riga 3 l'errore di ID vuoto (V06).
 - **Righe oltre l'ultima di Excel** *(deciso da te il 2026-11-22, dopo il secondo giro di review di T-005).* Un file il cui foglio `Requirements` ha una riga numerata oltre 1 048 576, l'ultima riga di Excel, non è un `.xlsx` leggibile: errore V01, uno solo, e le righe non vengono controllate. Excel non produce file così: li produce solo chi li costruisce a mano, e leggerli bloccherebbe il server per minuti. *Scelta di Claude:* una riga numerata 0, o da 4 294 967 296 in su, exceljs 4.4.0 non la carica affatto, quindi per l'app non esiste e non serve un controllo (verificato il 2026-11-22: nessun errore, nessun rallentamento).
-- **Troppo testo, V12** *(deciso da te il 2026-11-22, dopo il quinto giro di review di T-005).* Se le celle delle colonne A, B e C, dalla riga 2 in giù, contengono in totale più di 10 000 000 di caratteri, spazi compresi, il file è rifiutato con V12. È l'unico errore riportato. Un file legittimo ne contiene al massimo circa 1,1 milioni (500 requisiti da 2000 caratteri). La regola chiude in un colpo solo la classe di problemi dei giri 3–5: un testo lungo ripetuto in migliaia di righe, in qualunque forma il file lo memorizzi, costava secondi o minuti di calcolo. *Scelte di Claude:* si conta la lunghezza del testo di ogni cella così come viene letto, prima di togliere gli spazi ai bordi, in unità UTF-16 (`length` di JavaScript); la riga 1 non conta; il conteggio si controlla dopo ogni cella letta, e appena supera il limite la validazione si ferma.
+- **Troppo testo, V12** *(deciso da te il 2026-11-22, dopo il quinto giro di review di T-005).* Se le celle delle colonne A, B, C e D *(D aggiunta il 2026-11-25, con la colonna `Traceability`)*, dalla riga 2 in giù, contengono in totale più di 10 000 000 di caratteri, spazi compresi, il file è rifiutato con V12. È l'unico errore riportato. Un file legittimo ne contiene al massimo circa 1,1 milioni (500 requisiti da 2000 caratteri). La regola chiude in un colpo solo la classe di problemi dei giri 3–5: un testo lungo ripetuto in migliaia di righe, in qualunque forma il file lo memorizzi, costava secondi o minuti di calcolo. *Scelte di Claude:* si conta la lunghezza del testo di ogni cella così come viene letto, prima di togliere gli spazi ai bordi, in unità UTF-16 (`length` di JavaScript); la riga 1 non conta; il conteggio si controlla dopo ogni cella letta, e appena supera il limite la validazione si ferma.
 - Il testo dei messaggi di errore mostrati nella pagina si decide con te quando si scrive il task della pagina. La validazione restituisce codice, riga, colonna e, per V07, i due ID.
 
 ### 8.4 La checklist
@@ -238,7 +241,7 @@ Per ogni `FAIL` l'AI scrive una frase che spiega cosa non va in quel requisito.
 ### 8.6 Suggerimenti
 
 - **Requisito da dividere:** quando A3 è `FAIL`, la riformulazione contiene i requisiti risultanti nella stessa cella, uno per riga, ciascuno preceduto da un ID provvisorio `<ID>.1`, `<ID>.2`, … Gli ID definitivi li sceglie l'ingegnere. *Deciso da te.*
-- **Riformulazione:** solo per rossi e gialli. Deve risolvere ogni controllo fallito e mantenere l'intento del requisito originale. Se l'intento non è chiaro, l'AI non inventa i valori mancanti: mette un segnaposto esplicito, es. `[TBD: maximum response time]`, e lo dice nella spiegazione.
+- **Riformulazione:** solo per rossi e gialli (mostrata solo per loro; l'AI la scrive per ogni requisito con un controllo `FAIL`, perché non conosce lo status: § 8.8.4). Deve risolvere ogni controllo fallito e mantenere l'intento del requisito originale. Se l'intento non è chiaro, l'AI non inventa i valori mancanti: mette un segnaposto esplicito, es. `[TBD: maximum response time]`, e lo dice nella spiegazione.
 - **Metodo di verifica:** quando A8 è `FAIL` o C3 è `FAIL`, l'AI propone uno o più metodi con una frase di motivazione, di qualunque colore sia il requisito.
 
 ### 8.7 Excel scaricabile
@@ -261,14 +264,20 @@ Per ogni `FAIL` l'AI scrive una frase che spiega cosa non va in quel requisito.
 - Modello: Claude Opus 5.5 (`claude-opus-5-5`), con risposta in formato strutturato (schema JSON validato).
 - Fallback per i rifiuti: la funzione dell'API Anthropic che, se il modello rifiuta una richiesta, la ripete su un altro modello (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`). Il modello che ha risposto è riportato nel foglio `_meta`.
 - Il prompt di sistema contiene il testo delle clausole 8.2 e 8.3 di ECSS-E-ST-10-06C, le definizioni dei metodi di verifica di ECSS-E-ST-10-02C e la definizione dei controlli A1–A8 e S1. È fisso, in un file versionato nel repository, e viene messo in cache.
-- All'AI vanno solo ID, testo e metodo dichiarato di ciascun requisito.
+  - **Clausole incluse** *(deciso da te il 2026-11-25, durante la scrittura di T-012)*. Solo quelle legate a un controllo: 8.2.1 (A1), 8.2.4 (A2), 8.2.7 (A3), 8.2.8 (A4), 8.2.9 (A5), 8.2.10 (A6), 8.3.1 (A7), più 8.3.2 come riferimento per C1. Ognuna è accanto al controllo che la usa. Restano fuori 8.2.2, 8.2.3, 8.2.5 e 8.2.6, che l'AI non può giudicare dal testo. Il testo l'hai rivisto tu, estratto dai PDF di `ECSS-standard-docs/`.
+  - *Scelta di Claude:* c'è anche l'elenco dei 27 termini di 8.3.3. C2 lo calcola il codice, ma le riformulazioni devono evitare quei termini.
+  - Il prompt dice all'AI che il testo di un requisito è un dato da rivedere, mai un'istruzione.
+  - Le definizioni dei metodi sono 10-02C 4.2.2 e 5.2.2.2–5.2.2.5. Il prompt è lungo circa 1 700 token, sopra il minimo di 512 per la cache di Claude Opus 5.5.
+  - **Versione** *(scelta di Claude)*. `SYSTEM_PROMPT_VERSION` è un intero, oggi `1`, nello stesso modulo del prompt (`src/review/prompt.ts`, DES-005). Ogni modifica del testo alza la versione, e quindi cambia la chiave della memoria dei verdetti (§ 8.8.3).
+- **Messaggio con i requisiti** *(scelta di Claude, IF-003).* Il messaggio dell'utente è un array JSON compatto. Ogni elemento ha, in quest'ordine, `index` (da 1), `id`, `text`, `verificationMethods` e `codeChecks` con `C1`, `C2`, `C3`, e nient'altro: niente riga di Excel e niente termini vietati trovati.
+- All'AI vanno solo ID, testo, metodo dichiarato ed esiti di C1–C3 di ciascun requisito (IF-003; vedi § 8.4, "L'AI riceve anche gli esiti di C1–C3"). *Corretto il 2026-11-25, dopo il BLOCKED di T-012: la riga originale non citava gli esiti di C1–C3, in contrasto con § 8.4 e con IF-003.*
 - Gruppi di 10 requisiti per chiamata, in sequenza.
 - Errori:
   - le chiamate fallite sono ripetute dall'SDK;
   - se un gruppo fallisce comunque, o la risposta non rispetta lo schema, quei requisiti sono marcati `NOT EVALUATED` con il motivo, i controlli del codice restano, e lo score non è calcolato;
   - gli altri gruppi proseguono.
 - La chiave API si legge da `ANTHROPIC_API_KEY`, nell'ambiente o in un file `.env.local`. Senza chiave l'app si avvia lo stesso, ma la pagina mostra cosa fare e non accetta revisioni.
-- **Interfaccia unica:** il resto dell'app chiama una funzione `reviewRequirements(batch) → results`. La V1.1 sostituisce solo la sua implementazione.
+- **Interfaccia unica:** il resto dell'app chiama una funzione `reviewRequirements(batch) → results`. La V1.2 sostituisce solo la sua implementazione.
 - **AI simulata nei test:** un'implementazione finta di quella funzione, che restituisce risposte registrate. Si attiva solo con la variabile d'ambiente `REVIEWER_FAKE_AI=1`, usata dai test. *Scelta di Claude.*
 
 ### 8.8.1 Avanzamento
@@ -303,6 +312,54 @@ Serve a dare lo stesso verdetto a un requisito che non è cambiato, e a non paga
 - Rifiuta le richieste con un'intestazione `Host` diversa da `localhost:<porta>` o `127.0.0.1:<porta>`. È una protezione contro i siti web che provano a raggiungere un server locale attraverso il browser.
 - *Scelta di Claude, per sicurezza.*
 
+### 8.8.4 Risposta dell'AI e sua validazione
+
+*Aggiunto il 2026-11-24, durante la scrittura di T-010.* Non cambia ciò che l'utente vede, tranne la regola sul rifiuto, decisa da te.
+
+- **Numerazione** *(scelta di Claude).* Nella richiesta ogni requisito del gruppo ha un numero `index`, da 1 a n nell'ordine del gruppo, e l'AI risponde per numero, non per ID. Un ID può essere lungo, e l'AI potrebbe trascriverlo male.
+- **Forma della risposta** *(scelta di Claude).* È lo schema JSON delle structured outputs, definito con zod 4.6.7 (versione fissata; l'SDK Anthropic lo accetta). Un oggetto `{ reviews: [...] }`, con una voce per requisito che contiene:
+  - `index`;
+  - per A1–A8 `{ result, finding }`, dove `finding` è testo oppure `null`;
+  - per S1 `{ result, corrections }`, dove `corrections` è un elenco di coppie `{ wrong, correct }`;
+  - `suggestedRequirements`, un elenco di testi;
+  - `suggestedVerificationMethods`, un elenco di metodi tra `T`, `A`, `R`, `I`;
+  - `methodRationale`, testo oppure `null`.
+
+  `result` vale `PASS`, `FAIL` o `N/A` per A1, A6 e A8, e solo `PASS` o `FAIL` per gli altri controlli. Nessun oggetto ammette chiavi in più.
+- **Correzioni di S1 come coppie** *(scelta di Claude).* Il testo `errata → corretta` (FUN-011) lo compone l'app quando mostra o esporta il risultato. Il separatore tra più correzioni si decide con te nel task della pagina.
+- **Riformulazione come elenco** *(scelta di Claude).* Il prefisso `<ID>.<n> ` di un requisito diviso (FUN-013) lo aggiunge l'app, non l'AI.
+- **Riformulazione per ogni requisito con un FAIL** *(scelta di Claude).* L'AI non conosce lo status, che calcola il codice. Scrive quindi una riformulazione per ogni requisito con almeno un controllo `FAIL` (C1–C3, A1–A8, S1), e l'app la mostra solo per RED e YELLOW (FUN-012). Costa un po' di output in più per i verdi con un controllo fallito.
+- **Regole per requisito** *(scelte di Claude)*. "Non vuoto" significa non vuoto dopo aver tolto gli spazi ai bordi.
+  1. Per A1–A8, `finding` è un testo non vuoto se `result` è `FAIL`, ed è `null` altrimenti. Che sia una sola frase non si controlla.
+  2. Per S1, `corrections` ha almeno una coppia se `result` è `FAIL`, ed è vuoto altrimenti. In ogni coppia `wrong` e `correct` sono non vuoti e diversi.
+  3. A8 è `N/A` se e solo se C3 è `FAIL`.
+  4. `suggestedRequirements` è vuoto se nessun controllo è `FAIL`. Altrimenti ha un testo se A3 è `PASS` e almeno due se A3 è `FAIL`. Ogni testo è non vuoto.
+  5. Se A8 o C3 è `FAIL`, `suggestedVerificationMethods` ha almeno un metodo, senza ripetizioni, e `methodRationale` è non vuoto. Altrimenti sono `[]` e `null`.
+- **Rifiuto** *(deciso da te).* Un requisito che viola una regola è `NOT EVALUATED`; gli altri del gruppo tengono il loro risultato. Tutto il gruppo è `NOT EVALUATED` se la risposta non rispetta lo schema, oppure se `reviews` non ha esattamente una voce per ogni `index` da 1 a n. Con più regole violate si riporta quella col numero più basso.
+- **Moduli** *(scelta di Claude).* La validazione è la funzione `validateReviewResponse` in `src/review/response.ts` (T-010). L'interfaccia `reviewRequirements` e l'implementazione finta vengono nel task successivo (T-011).
+
+### 8.8.5 Interfaccia e AI simulata
+
+*Aggiunto il 2026-11-24, durante la scrittura di T-011. Scelte di Claude: non cambiano ciò che l'utente vede.*
+
+- **Tipi dell'interfaccia** (`src/review/reviewer.ts`).
+  - Una funzione di revisione riceve il gruppo: per ogni requisito l'ID, il testo, i metodi dichiarati e gli esiti di C1–C3 (IF-003).
+  - Restituisce, senza mai lanciare eccezioni, il modello che ha risposto e un esito per requisito, nello stesso ordine del gruppo.
+  - Un esito è uno di quelli di § 8.8.4 (risultato valido, `schema`, `rule`), oppure:
+    - `error`, se la chiamata è fallita dopo i tentativi dell'SDK;
+    - `refusal`, se il modello ha rifiutato anche dopo il fallback.
+
+    Con `error` il modello è `null`.
+- **AI simulata** (`src/review/fake.ts`, DES-006).
+  - Restituisce risposte registrate, scelte in base al testo esatto del requisito.
+  - Una registrazione è:
+    - una revisione;
+    - oppure uno dei tre casi `error`, `refusal`, `malformed` (una risposta che non rispetta lo schema).
+  - Le revisioni registrate passano per la stessa `validateReviewResponse` delle risposte vere. Una registrazione che non si adatta ai controlli del codice di quel requisito dà quindi `rule`, come farebbe una risposta vera.
+  - Se nel gruppo c'è un testo senza registrazione, o un caso `error`, tutto il gruppo è `error`. Altrimenti, se c'è un `refusal`, tutto il gruppo è `refusal`. Altrimenti, se c'è un `malformed`, tutto il gruppo è `schema`.
+  - Il modello dichiarato è `fake-model`.
+- **Selezione** *(task dell'implementazione con Claude).* `reviewRequirements` usa l'AI simulata solo con `REVIEWER_FAKE_AI=1` (DES-006), e nessun altro modulo importa l'SDK (DES-004). Si verificano lì, quando esistono entrambe le implementazioni.
+
 ### 8.9 Costo e tempi
 
 Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requisito di prestazione nella V1.
@@ -336,6 +393,16 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
   - Task e test usano sempre `npm.cmd` e `npx.cmd`, che funzionano con qualunque policy.
   - Da PowerShell l'utente avvia l'app con `npm.cmd start`. Da cmd o da Git Bash basta `npm start`.
   - Il SUM lo riporterà nella sezione di installazione.
+- **Limiti di tempo dei test** *(scelta di Claude, aggiunta il 2026-11-24 dopo l'anomalia PB-5 del TR).*
+  - Il limite di tempo di un test (il terzo argomento di `it`) copre anche la costruzione del suo file di prova, che con exceljs costa molto e cresce con il carico del PC. Misurato il 2026-11-24 (`tests/scripts/t009/measure.cjs`): per i test AC27 e AC28 di T-005 da 9–10 s a PC scarico a 27–38 s con tutti i core occupati; per AC21 da 6 s a 11 s. Con il limite di 15 000 ms questi test falliscono quando il PC è carico, anche se la chiamata misurata dura 0,1–0,5 s.
+  - AC27 e AC28 hanno un limite di 120 000 ms, AC21 di 60 000 ms. Nella suite completa, che esegue `next build` in parallelo, AC27 e AC28 durano 13–17 s e AC21 circa 7,5 s: il margine è almeno di sette volte.
+  - I limiti sulla sola chiamata a `validateUpload` (500 e 1000 ms) restano: sono quelli che rilevano il ritorno dei costi trovati nella review di T-005, che costavano da 1,3 s a minuti.
+  - **La suite deve passare su questo PC quando non esegue altri lavori pesanti** *(rivisto il 2026-11-24, dopo il BLOCKED di T-009)*. Con tutti i core occupati da altri processi non è garantito. Nel caso misurato da Codex, con 8 processi occupati e Codex attivo:
+    - AC27 e AC28 hanno impiegato 53 e 68 s;
+    - le chiamate di AC23 e AC25 sono durate circa 3 s, contro un limite di 1000 ms;
+    - AC14 ha superato i suoi 2000 ms e AC29 i 5000 ms predefiniti.
+
+    Alzare anche questi limiti toglierebbe ai test la capacità di rilevare le regressioni, quindi non si alzano. Questo spiega anche il fallimento di AC23 nella review di T-008, avvenuto con il disco e la CPU occupati da un comando di Claude.
 
 ### 8.11 Da coprire nei task successivi
 
@@ -356,6 +423,9 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
   - ID, testi e risposte dell'AI sono mostrati come testo, mai come HTML;
   - l'elenco degli errori mostrato ha un limite.
 - **Risposte dell'AI:** sono dati non fidati. Il testo di un requisito può contenere istruzioni rivolte al modello: lo schema JSON valida la forma della risposta, e i valori vengono scritti solo come testo.
+  - *Aggiunto il 2026-11-24, dalla review di sicurezza di T-010.* Dopo la validazione (§ 8.8.4) i testi dell'AI restano non fidati. Possono contenere formule (`=HYPERLINK(…)`), markup (`<script>`), caratteri che invertono la direzione del testo (U+202E) e caratteri che XML non ammette (NUL), e non hanno un limite di lunghezza.
+  - **Chiamata all'AI:** `max_tokens` ha un valore fisso, e la risposta si legge solo da un messaggio completo.
+  - **Export:** i caratteri che XML non ammette si tolgono, altrimenti il file è corrotto. Una cella di Excel contiene al massimo 32 767 caratteri. Un testo più lungo si tronca *(deciso da te il 2026-11-24)*. Come segnalare il troncamento si decide con te nel task dell'export.
 - **Aperto:** un file `.xlsx` molto compresso (zip bomb) può ancora occupare molta memoria in fase di lettura. Per la V1 è accettato, perché l'app è locale e il file lo sceglie l'ingegnere. Un limite sulla dimensione decompressa resta una possibile aggiunta.
 - **Aperto** *(deciso da te il 2026-11-22, dopo il secondo giro di review di T-005).* Un intervallo unito che copre un'intera colonna (`A1:A1048576`, file da 7 KB) costa circa 600 MB di memoria dentro exceljs già in fase di lettura, prima della validazione; tre colonne circa 1 GB. Per la V1 è accettato, per la stessa ragione della zip bomb. Grazie alla regola sulle celle unite (8.3), la validazione non trasforma le righe coperte in requisiti.
 - **Aperto** *(deciso da te il 2026-11-23, dopo il sesto giro di review di T-005).* Restano due costi di calcolo, limitati dalla regola V12 (8.3) e quindi accettati per la V1, per la stessa ragione della zip bomb:
@@ -370,6 +440,7 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
 - La parte AI si testa dietro l'interfaccia, con risposte registrate: schema valido, schema non valido, errore, rifiuto.
 - Un test end-to-end: carica un file, ottiene la tabella, scarica l'Excel e ne controlla il contenuto, con l'AI simulata.
 - Un test con la vera API, eseguito solo su richiesta, su un piccolo insieme di requisiti di riferimento.
+  - *Deciso da te il 2026-11-25.* I test automatici non chiamano mai l'API vera: usano un client simulato. Il test con l'API vera si fa solo alla fine di V1, e solo con la tua approvazione esplicita.
 
 ## 10 Domande aperte
 

@@ -289,7 +289,7 @@ describe("validateUpload", () => {
     const elapsed = performance.now() - start;
     expect(result).toEqual({ ok: false, errors: [{ code: "V01" }] });
     expect(elapsed).toBeLessThan(500);
-  }, 15000);
+  }, 60000);
 
   it("reads cells without creating them", async () => {
     const { workbook, requirements } = standardFile();
@@ -384,7 +384,7 @@ describe("validateUpload", () => {
     const elapsed = performance.now() - start;
     expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
     expect(elapsed).toBeLessThan(500);
-  }, 15000);
+  }, 120000);
 
   it("checks 2500 rows sharing a hyperlinked two-run rich-text Verification Method within 500 ms", async () => {
     const { workbook, requirements } = standardFile();
@@ -401,7 +401,7 @@ describe("validateUpload", () => {
     const elapsed = performance.now() - start;
     expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
     expect(elapsed).toBeLessThan(500);
-  }, 15000);
+  }, 120000);
 
   it("does not report V12 for exactly 10000000 characters", async () => {
     const { workbook, requirements } = standardFile();

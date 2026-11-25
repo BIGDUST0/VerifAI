@@ -5,9 +5,9 @@
 | Document | TS |
 | DRD | ECSS-E-ST-10-06C (6 March 2009), Annex A |
 | Product | Requirements review application |
-| Issue / Revision | 1 / 6 |
-| Date | 2026-11-23 |
-| Baseline | Version: V1 |
+| Issue / Revision | 2 / 0 |
+| Date | 2026-11-25 |
+| Baseline | Versions: V1 (in development), V1.1 (designed) |
 | Owner | Claude |
 
 ## Change Log
@@ -22,6 +22,8 @@
 | 1 / 4 | 2026-11-22 | V1 | Table 7-1: V01 covers a row numbered above 1 048 576; the cells of a merged range other than the top-left one are empty (decided by the human partner after round 2 of the T-005 review) |
 | 1 / 5 | 2026-11-22 | V1 | Table 7-1: V12 added, a limit of 10 000 000 characters on the text of columns A, B and C (decided by the human partner after round 5 of the T-005 review) |
 | 1 / 6 | 2026-11-23 | V1 | Table 7-2 rule 4: any whitespace separates the words of a term; FUN-007: terms reported once each, in order of first occurrence (decided by the human partner while writing T-006) |
+| 1 / 7 | 2026-11-25 | V1 | FUN-001, FUN-004, Table 7-1 V04 and V12: the template gains an optional column D `Traceability`, ignored by the review. One template serves every version (decided by the human partner). DES-004: the local AI model is V1.2, no longer V1.1 |
+| 2 / 0 | 2026-11-25 | V1, V1.1 | Requirements of V1.1, traceability to the customer requirements, from `docs/specs/2026-11-25-v1.1-traceability-design.md`: FUN-030 to FUN-057, IF-007 to IF-010, OPS-005 to OPS-007, CFG-002, DES-010 to DES-018, Tables 7-4 and 7-5, LP-4, EN-5, AD-4; EN-4 extended |
 
 ## How This Document Is Maintained
 
@@ -31,9 +33,11 @@
 
 ## 1 Introduction
 
-This specification states the technical requirements of V1 of the requirements review application. V1 reads a set of technical requirements from an Excel file, evaluates each requirement against the rules of ECSS-E-ST-10-06C clause 8 and the verification methods of ECSS-E-ST-10-02C, and returns a score, a status, an improved formulation, and a verification method suggestion.
+This specification states the technical requirements of V1 and V1.1 of the requirements review application.
+- **V1** reads a set of technical requirements from an Excel file, evaluates each requirement against the rules of ECSS-E-ST-10-06C clause 8 and the verification methods of ECSS-E-ST-10-02C, and returns a score, a status, an improved formulation, and a verification method suggestion.
+- **V1.1** checks the traceability of the same requirements to the customer requirements they derive from, read from a customer PDF or Excel file, and reports which customer requirements are not covered.
 
-It is prepared at the start of V1 development, to give each development task a requirement to implement and each test a requirement to verify.
+It was prepared at the start of V1 development, and extended with V1.1 when V1.1 was designed, to give each development task a requirement to implement and each test a requirement to verify. A requirement whose Source starts with `AD-4` belongs to V1.1; every other requirement belongs to V1.
 
 ## 2 Applicable and Reference Documents
 
@@ -44,6 +48,7 @@ It is prepared at the start of V1 development, to give each development task a r
 | AD-1 | ECSS-E-ST-10-06C, Technical requirements specification, 6 March 2009 |
 | AD-2 | ECSS-E-ST-10-02C Rev.1, Verification, 1 February 2018 |
 | AD-3 | `docs/specs/2026-11-18-v1-requirements-reviewer-design.md`, V1 design, approved 2026-11-18 |
+| AD-4 | `docs/specs/2026-11-25-v1.1-traceability-design.md`, V1.1 design, approved 2026-11-25 |
 
 ### 2.2 Reference documents
 
@@ -59,7 +64,8 @@ Engineers write technical requirements that are later used to design, build and 
 
 - **What the product does:** it reviews a set of requirements written in English, scores each one against a fixed checklist derived from AD-1 and AD-2, and suggests a better formulation and verification method where the requirement falls short.
 - **Who uses it:** one engineer at a time, on their own computer. The engineer corrects the requirements outside the product and submits them again until every requirement is GREEN.
-- **Related products:** the consolidated requirements are the input of V2, which generates test cases and procedures. V1 is self-contained: it needs no other product of this project to meet its user's need.
+- **Traceability (V1.1):** the requirements are written to cover every requirement of the customer, their parent requirements. The engineer records in the requirements file which customer requirements each requirement derives from. Checking by hand that those links exist, make sense, and leave no customer requirement uncovered is slow and error-prone.
+- **Related products:** the consolidated requirements are the input of V2, which generates test cases and procedures. V1 and V1.1 are self-contained: they need no other product of this project to meet their user's need.
 
 ## 4 Selected Concept / Product Presentation
 
@@ -72,12 +78,17 @@ A web application that runs on the engineer's computer and is used through a bro
 - The score and the status are computed by the application's code from the check results, never by the AI service.
 - AI results for a requirement whose text and verification method have not changed are reused from a local verdict memory.
 - The results are shown in the page and exported as an annotated Excel file.
+- **Traceability (V1.1):** the engineer uploads the same requirements file and the customer requirements file.
+  - The application extracts the text of the customer file. After the engineer agrees to send it, the AI service organises it into customer requirements. The application's code verifies each one against the document, and the engineer confirms the list.
+  - The application's code checks that every cited customer requirement exists. The AI service then judges each link, and judges whether the requirements that derive from each customer requirement cover all it asks.
+  - The coverage status of each customer requirement is computed by the application's code. The results are shown as a two-column matrix, customer requirement → engineer requirements, and exported as an Excel file.
 
 ## 5 Life Profile Description
 
 | ID | Situation | Description |
 |----|-----------|-------------|
 | LP-1 | Installation | The engineer installs the application's dependencies and configures the AI service key. |
+| LP-4 | Traceability session (V1.1) | The engineer starts the application, uploads the requirements file and the customer requirements file, agrees to send the customer file, confirms the extracted customer requirements, reads the coverage, downloads the traceability file. Repeated until every customer requirement is COVERED. |
 | LP-2 | Review session | The engineer starts the application, downloads the template, uploads requirements, reads the results, downloads the annotated file. Repeated until every requirement is GREEN. |
 | LP-3 | Maintenance | A developer changes the template definition, the checklist, the thresholds, or the AI service implementation. |
 
@@ -88,7 +99,8 @@ A web application that runs on the engineer's computer and is used through a bro
 | EN-1 | Host computer | Windows 11 personal computer with Node.js 24 and npm 11. |
 | EN-2 | Browser | A current desktop browser on EN-1. |
 | EN-3 | Network | EN-1 has internet access to the Anthropic API. The application is not reachable from other computers. |
-| EN-4 | Data | Requirements are not classified and may be sent to the external AI service. |
+| EN-4 | Data | Requirements are not classified and may be sent to the external AI service. The full text of a customer requirements file is sent only after the engineer agrees to it (FUN-032). |
+| EN-5 | Customer file | The customer requirements file comes from outside the engineer's organisation and is untrusted. Its customer requirements are in a table of two columns, ID and text, whose layout changes from customer to customer. |
 
 ## 7 Requirements
 
@@ -98,7 +110,7 @@ A web application that runs on the engineer's computer and is used through a bro
 - **Identifier:** `<TYPE>-<NNN>`, with the type from the table below. The life profile situation is an attribute, not part of the identifier.
 - **Verification method:** ECSS-E-ST-10-02C. `T` test, `A` analysis, `R` review of design, `I` inspection.
 - **Attributes:** every requirement states its identifier, text, verification method, life profile situation, tolerance where it has a parameter, justification, and source.
-- **Source:** the section of AD-3 the requirement comes from.
+- **Source:** the section of AD-3 the requirement comes from, or `AD-4` followed by the section of AD-4 for a requirement of V1.1.
 
 | Type | Code | ECSS-E-ST-10-06C clause |
 |------|------|-------------------------|
@@ -115,7 +127,7 @@ A web application that runs on the engineer's computer and is used through a bro
 | Design | DES | 6.2.12 |
 | Verification | VER | 6.2.13 |
 
-V1 has no mission, environmental, integrated logistics support, physical, product assurance induced, or verification requirements.
+V1 and V1.1 have no mission, environmental, integrated logistics support, physical, product assurance induced, or verification requirements.
 
 ### 7.2 Requirements by type
 
@@ -125,10 +137,10 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
 |----|-------------|--------|-----------|-----------|---------------|--------|
-| FUN-001 | The application shall provide for download an `.xlsx` template named `requirements-template-v1.xlsx` containing a sheet `Requirements` whose row 1 holds `ID`, `Requirement`, `Verification Method` in columns A, B, C, and a sheet `_meta` holding `template_version` in cell A1 and `1` in cell B1. | T | LP-2 | none | One input format makes the reading reliable | 8.2 |
+| FUN-001 | The application shall provide for download an `.xlsx` template named `requirements-template-v1.xlsx` containing a sheet `Requirements` whose row 1 holds `ID`, `Requirement`, `Verification Method`, `Traceability` in columns A, B, C, D, and a sheet `_meta` holding `template_version` in cell A1 and `1` in cell B1. | T | LP-2 | none | One input format makes the reading reliable | 8.2 |
 | FUN-002 | The application shall reject an uploaded file that violates any rule of Table 7-1, without sending any of its content to the AI service. | T | LP-2 | none | An invalid file gives wrong results or wastes AI cost | 8.3 |
 | FUN-003 | The application shall list every violation of Table 7-1 found in a rejected file, each with the rule code and, where the rule concerns a cell, its row number and column name. | T | LP-2 | none | The engineer fixes every error in one pass | 8.3 |
-| FUN-004 | The application shall ignore every row of sheet `Requirements` below row 1 whose cells in columns A, B, and C are all empty. | T | LP-2 | none | Empty rows at the end of a sheet are common | 8.3 |
+| FUN-004 | The application shall ignore every row of sheet `Requirements` below row 1 whose cells in columns A, B, C, and D are all empty. | T | LP-2 | none | Empty rows at the end of a sheet are common | 8.3 |
 
 **Code checks**
 
@@ -180,6 +192,49 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 | FUN-028 | The application shall delete every entry of the verdict memory when the engineer uses the clear memory control of the page. | T | LP-2 | none | The engineer can force a full re-evaluation | 8.8.3 |
 | FUN-029 | The application shall keep the verdict memory when the application is stopped and started again. | T | LP-2 | none | Iterations span several sessions | 8.8.3 |
 
+**Traceability (V1.1): customer requirements file**
+
+| ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
+|----|-------------|--------|-----------|-----------|---------------|--------|
+| FUN-030 | The application shall accept as customer requirements file only a file whose first bytes are `%PDF-` or `PK`, of at most 20 971 520 bytes and, for a PDF file, of at most 500 pages, and shall reject any other file with a message. | T | LP-4 | none | Bounded input from an untrusted source | AD-4 7.3, 7.9 |
+| FUN-031 | The application shall reject an encrypted PDF file, and a PDF file from which no text is extracted with a message stating that scanned PDF files are not supported. | T | LP-4 | none | No OCR in V1.1 | AD-4 7.3, 7.9 |
+| FUN-032 | The application shall show, before sending any content of the customer file to the AI service, its number of pages (PDF) or rows (xlsx), its number of extracted characters, and the number of AI service requests, and shall send nothing until the engineer selects `Procedi`. | T | LP-4 | none | A customer document can be under a non-disclosure agreement or export control; decided by the human partner | AD-4 7.1 |
+| FUN-033 | The application shall reject a customer file whose extracted text exceeds 3 000 000 characters, or whose extraction needs more AI service requests than the maximum defined in one source module, before sending any request. | T | LP-4 | none | Bounded memory and cost | AD-4 7.9 |
+| FUN-034 | The application shall ignore an entry returned by the AI service for a group of PDF pages whose ID appears only in the context page of that group. | T | LP-4 | none | The next group returns that entry | AD-4 7.3 |
+| FUN-035 | The application shall discard, with the reason `ID not found in the document`, an extracted customer requirement whose ID does not appear as a whole word (Table 7-4 rule 3) in the extracted PDF text, or, for an xlsx file, is not the value of the cell the AI service indicated. | T | LP-4 | none | An invented ID never becomes a customer requirement | AD-4 7.3 |
+| FUN-036 | The application shall mark with the warning `text to check` an extracted customer requirement whose text, with every sequence of whitespace counted as one space, is not contained in the extracted PDF text, or, for an xlsx file, is not the value of the text cell the AI service indicated in the same row. | T | LP-4 | none | A rewritten text is shown, never accepted silently | AD-4 7.3 |
+| FUN-037 | The application shall keep the first of two extracted customer requirements with the same ID (Table 7-4 rule 2) and the same text, and shall discard the later one with the reason `duplicate ID` when their texts differ. | T | LP-4 | none | Context pages repeat entries | AD-4 7.3 |
+| FUN-038 | The application shall mark with the warning `hidden in the file` an extracted customer requirement read from a hidden sheet, row, or column of an xlsx file. | T | LP-4 | none | Content the engineer cannot see is shown as such | AD-4 7.9 |
+| FUN-039 | The application shall list as possibly missed every word of the extracted text that has the shape (Table 7-4 rule 4) of an extracted ID and is not an extracted or discarded ID, with the page or cell where it appears. | T | LP-4 | none | A requirement skipped by the AI service leaves its ID in the document | AD-4 7.3 |
+| FUN-040 | The application shall stop the extraction with a message when more than 1000 customer requirements are retained. | T | LP-4 | none | Bounded size of the check | AD-4 7.3 |
+| FUN-041 | The application shall show the retained customer requirements with their number, ID, text and warnings, the discarded ones with their reasons, and the possibly missed words, and shall start the traceability check only when the engineer confirms this list. | T | LP-4 | none | No customer requirement is lost silently | AD-4 7.4 |
+| FUN-042 | The application shall store each confirmed list of customer requirements under a key made of a hash of the customer file bytes, the AI model, and the extraction prompt version, and shall keep it when the application is stopped and started again. | T | LP-4 | none | The customer file does not change between iterations | AD-4 7.4 |
+| FUN-043 | The application shall use the stored confirmed list whose key matches an uploaded customer file without extraction, notice, or confirmation, and shall show the date the list was confirmed. | T | LP-4 | none | The extraction is paid and confirmed once per file | AD-4 7.4 |
+| FUN-044 | The application shall delete every stored confirmed list when the engineer uses the clear memory control of the page. | T | LP-4 | none | One control clears every stored result | AD-4 7.4 |
+
+**Traceability (V1.1): checks of the links**
+
+| ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
+|----|-------------|--------|-----------|-----------|---------------|--------|
+| FUN-045 | The application shall read the `Traceability` cell of a requirement as the list of IDs separated by commas, semicolons, or line breaks, each without leading and trailing whitespace, with empty items ignored and each repeated ID counted once. | T | LP-4 | none | Common ways of writing several IDs in one cell | AD-4 7.2 |
+| FUN-046 | The application shall set check T1 of a requirement to FAIL when its `Traceability` cell holds no ID, and to PASS otherwise. | T | LP-4 | none | ECSS-E-ST-10-06C 8.2.3 | AD-4 7.5 |
+| FUN-047 | The application shall set check T2 of a requirement to FAIL when at least one ID of its `Traceability` cell matches no confirmed customer requirement (Table 7-4 rule 1), listing those IDs as written, and to PASS otherwise. | T | LP-4 | none | ECSS-E-ST-10-06C 8.2.3 | AD-4 7.5 |
+| FUN-048 | The application shall obtain from the AI service, for each link from a requirement to a customer requirement that exists, the result `DERIVED` or `NOT_DERIVED`, and a finding of one sentence for `NOT_DERIVED`. | T | LP-4 | none | A wrong link is found, not only a missing one; decided by the human partner | AD-4 7.6.1 |
+| FUN-049 | The application shall obtain from the AI service, for each requirement, the customer requirements it derives from and does not cite, each with a rationale of one sentence. | T | LP-4 | none | The engineer sees the correct link | AD-4 7.6.1 |
+| FUN-050 | The application shall obtain from the AI service, for each customer requirement, the list of the parts it asks for and, for each part, the requirements covering it, chosen only among the requirements whose link to it is `DERIVED`, or, when none covers it, the requirements that can cover it, each with a rationale of one sentence. | T | LP-4 | none | Partial coverage is visible; decided by the human partner | AD-4 7.6.2 |
+| FUN-051 | The application shall warn, for each requirement that covers two or more parts of the same customer requirement, that it is good practice to split it into one requirement per part, naming the parts. | T | LP-4 | none | Rule of the human partner | AD-4 7.6.2 |
+| FUN-052 | The application shall mark a requirement, or a customer requirement, as NOT EVALUATED with the reason when no valid AI result is available for it, and shall keep its declared links. | T | LP-4 | none | No requirement is skipped silently | AD-4 7.6 |
+| FUN-053 | The application shall set the status of each customer requirement according to Table 7-5. | T | LP-4 | none | Coverage computed by code, from a fixed rule | AD-4 7.6.3 |
+| FUN-054 | The application shall report as `no parent found` a requirement that has no `DERIVED` link and no customer requirement proposed under FUN-049. | T | LP-4 | none | A requirement without a parent is visible | AD-4 7.6.1 |
+
+**Traceability (V1.1): results and export**
+
+| ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
+|----|-------------|--------|-----------|-----------|---------------|--------|
+| FUN-055 | The application shall show, when a traceability check ends, a table of two columns, `Customer Requirement` and `Engineer Requirements`, with one row per confirmed customer requirement in document order, holding its ID and the IDs of the requirements whose `Traceability` cell cites it, separated by commas in the order of the requirements file, each row in the colour of its status (Table 7-5). | T | LP-4 | none | The two-column view of the user need | AD-4 7.7 |
+| FUN-056 | The application shall show, when a traceability check ends: the number of customer requirements of each status; the number of cited IDs that match no customer requirement; each customer requirement not COVERED with its parts, covering requirements, candidates, rationales and warnings; each requirement with its `Traceability` cell, T1, T2, link results, findings, proposed customer requirements and warnings; and a statement that COVERED rests on a judgement of the AI service. | T | LP-4 | none | The engineer sees what to fix and how far to trust it | AD-4 7.7, 7.9 |
+| FUN-057 | The application shall provide for download, when a traceability check ends, an `.xlsx` file named after the uploaded requirements file with `-traceability` inserted before the extension, holding the sheets `Matrix`, `Coverage`, `Links`, `Parents` and `_meta` described in AD-4 7.8, with every value from an uploaded file or from the AI service written as a text value. | T | LP-4 | none | Results are kept outside the application | AD-4 7.8 |
+
 #### 7.2.2 Interface requirements (IF)
 
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
@@ -190,6 +245,10 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 | IF-004 | The application shall send at most 10 requirements in each AI service request. | T | LP-2 | none | Bounded request size and failure scope | 8.8 |
 | IF-005 | The application shall request the AI service's server-side refusal fallback in its default mode. | I | LP-2 | none | A refused request is retried on another model instead of failing | 8.8 |
 | IF-006 | The application shall read the AI service key from the environment variable `ANTHROPIC_API_KEY`, set in the process environment or in the file `.env.local`. | T | LP-1 | none | Standard key handling | 8.8 |
+| IF-007 | The application shall send to the AI service, for the extraction, only the text extracted from the customer file with its page, sheet, row and cell markers, in groups of pages or rows, each group of PDF pages followed by the next page as context. | T | LP-4 | none | Data minimisation; rows of a table continue across pages | AD-4 7.3 |
+| IF-008 | The application shall send to the AI service, for the traceability judgement, only the number, ID and text of the confirmed customer requirements and, for the requirements, their number, ID, text, and the numbers of the existing customer requirements they cite or derive from. | T | LP-4 | none | Data minimisation | AD-4 7.6 |
+| IF-009 | The application shall send at most 10 requirements in each request of the link judgement, and at most 10 customer requirements in each request of the coverage judgement. | T | LP-4 | none | Bounded request size and failure scope | AD-4 7.6 |
+| IF-010 | The application shall reject an extraction response that does not validate against its schema, holds more entries than the maximum per group, or holds an empty or over-long `id` or `text`; it shall repeat that request once, and then stop the extraction with a message naming the pages or rows of the group. | T | LP-4 | none | A missing group would falsify the list | AD-4 7.9 |
 
 #### 7.2.3 Operational requirements (OPS)
 
@@ -199,12 +258,16 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 | OPS-002 | The application shall start without an AI service key, show in its page that the key is missing and how to set it, and refuse to start a review. | T | LP-1, LP-2 | none | A missing key is explained, not a crash | 8.8 |
 | OPS-003 | The application shall continue a review with the remaining requests when an AI service request fails after the SDK retries. | T | LP-2 | none | One failure does not lose the whole review | 8.8 |
 | OPS-004 | The application shall provide a clear memory control in its page. | T | LP-2 | none | Decided by the human partner | 8.8.3 |
+| OPS-005 | The application shall provide, during the extraction and the judgement of a traceability check, an `Interrompi` control that aborts the AI service request in progress and sends no further request. | T | LP-4 | none | The engineer bounds the cost | AD-4 7.9 |
+| OPS-006 | The application shall run at most one traceability check at a time: starting a check stops the one in progress and deletes its data. | T | LP-4 | none | Bounded cost and memory | AD-4 7.9 |
+| OPS-007 | The application shall keep answering requests after the reading of a customer file exceeds its memory or time limit, and shall show a message for that file. | T | LP-4 | none | A hostile file does not stop the application | AD-4 7.9 |
 
 #### 7.2.4 Configuration requirements (CFG)
 
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
 |----|-------------|--------|-----------|-----------|---------------|--------|
 | CFG-001 | The verdict memory file and the file `.env.local` shall be excluded from version control. | I | LP-1 | none | Local data and secrets stay local | 8.8, 8.8.3 |
+| CFG-002 | The file of the confirmed customer requirement lists shall be excluded from version control. | I | LP-1 | none | Customer data stays local | AD-4 7.4 |
 
 #### 7.2.5 Design requirements (DES)
 
@@ -213,12 +276,21 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 | DES-001 | The application shall be written in TypeScript with strict mode enabled, on the Next.js framework. | I | LP-3 | none | Stack chosen by the human partner | 7.1 |
 | DES-002 | The template columns and the template version shall be defined in one source module, from which the template generation, the file validation, and the export read them. | R | LP-3 | none | A new column is a small change; decided by the human partner | 8.2 |
 | DES-003 | The status thresholds of FUN-016 shall be defined in one source module. | R | LP-3 | none | Thresholds will be tuned with use | 8.5 |
-| DES-004 | Every call to the AI service shall go through one function, `reviewRequirements`, and no other module shall import the AI service SDK. | I | LP-3 | none | V1.1 replaces the AI service by replacing one implementation | 6, 8.8 |
+| DES-004 | Every call to the AI service shall go through one function, `reviewRequirements`, and no other module shall import the AI service SDK. | I | LP-3 | none | V1.2 replaces the AI service by replacing one implementation | 6, 8.8 |
 | DES-005 | The system prompt shall be stored in a file in the repository that holds its version. | I | LP-3 | none | Verdicts are traceable to the prompt that produced them | 8.8 |
 | DES-006 | The application shall use an implementation of `reviewRequirements` that returns recorded responses only when the environment variable `REVIEWER_FAKE_AI` is `1`. | T | LP-3 | none | Tests run without cost and without network | 8.8 |
 | DES-007 | The application shall accept connections only on the network interface `127.0.0.1`. | T | LP-2 | none | The application is not reachable from other computers | 8.8.2 |
 | DES-008 | The application shall answer with HTTP status 403 every request whose `Host` header is neither `localhost:3000` nor `127.0.0.1:3000`. | T | LP-2 | none | Protection against web pages reaching the local server through the browser | 8.8.2 |
 | DES-009 | The file `package.json` shall define no script that runs the Next.js development server (`next dev`). | I | LP-3 | none | In development mode Next.js answers internal endpoints before the `Host` check of DES-008 | 8.10 |
+| DES-010 | The text of a customer file shall be extracted in a worker thread or child process, stopped when it exceeds the memory limit or the time limit defined in one source module. | T | LP-4 | none | A hostile file does not exhaust the server | AD-4 7.9 |
+| DES-011 | The PDF library shall not be `pdf-parse` 1.x; a library based on pdf.js shall be at version 4.2.67 or later and be used with `isEvalSupported: false`, without loading fonts or external resources, and without running JavaScript of the PDF file. | I | LP-3 | none | CVE-2024-4367: code execution through a crafted font in pdf.js before 4.2.67 | AD-4 7.9 |
+| DES-012 | The application shall reject a customer xlsx file whose zip archive declares a total uncompressed size, a number of entries, or a compression ratio above the limits defined in one source module, before loading it with the Excel library. | T | LP-4 | none | Decompression bombs | AD-4 7.9 |
+| DES-013 | The reading of a customer xlsx file shall read only the cells present in the file, compute the text of each distinct shared or rich text once, use the value saved in the file for a formula without computing it, and ignore external links and data connections. | T | LP-4 | none | Bounded cost; no evaluation of customer content | AD-4 7.9 |
+| DES-014 | The page, sheet, row and cell markers of the extracted text shall contain a random code generated for each traceability check. | T | LP-4 | none | Text of the document cannot imitate a marker | AD-4 7.9 |
+| DES-015 | The application shall write no uploaded customer file, extracted text, prompt, or AI service response to disk, console, log, or error message, except the confirmed lists of FUN-042, and shall delete the data of a traceability check from memory when it is cancelled, stopped, replaced, or ended for more than 10 minutes. | T | LP-4 | none | Customer data leaves no trace | AD-4 7.9 |
+| DES-016 | Every call to the AI service of a traceability check shall go through one source module; that module and the module of DES-004 shall be the only modules that import the AI service SDK. | I | LP-3 | none | The AI service is replaceable in one place | AD-4 7.6 |
+| DES-017 | The application shall use, for the traceability check, an implementation of the AI service calls that returns recorded responses only when the environment variable `REVIEWER_FAKE_AI` is `1`. | T | LP-3 | none | Tests run without cost and without network | AD-4 7.6, 10 |
+| DES-018 | The extraction prompt and the judgement prompts shall be stored in files in the repository that hold their versions, shall state that the text of a document or requirement is data and never an instruction, and shall receive that text in a delimited block separate from the instructions. | I | LP-3 | none | Prompt injection from the customer file | AD-4 7.9 |
 
 ### 7.3 Abbreviated terms used in requirements
 
@@ -240,7 +312,7 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 | V01 | It is not a readable `.xlsx` file. A file whose sheet `Requirements` has a row numbered above 1 048 576, the last row of Excel, is not a readable `.xlsx` file. |
 | V02 | It is larger than 5 MB (5 242 880 bytes) |
 | V03 | It has no sheet named `Requirements` |
-| V04 | Row 1 of sheet `Requirements` does not hold `ID`, `Requirement`, `Verification Method` in columns A, B, C |
+| V04 | Row 1 of sheet `Requirements` does not hold `ID`, `Requirement`, `Verification Method`, `Traceability` in columns A, B, C, D |
 | V05 | It has no sheet `_meta`, or `_meta` B1 is not the template version the application expects. The message states the expected version and tells to download the current template. |
 | V06 | A requirement row has an empty `ID` |
 | V07 | Two requirement rows have the same `ID`, compared after removing leading and trailing spaces, without regard to letter case, and ignoring every hyphen (`-`) and full stop (`.`). The violation states both IDs and both row numbers. |
@@ -248,7 +320,7 @@ V1 has no mission, environmental, integrated logistics support, physical, produc
 | V09 | A `Requirement` is longer than 2000 characters |
 | V10 | A `Verification Method` holds a value other than one or more methods separated by commas, each method being one of `T`, `Test`, `A`, `Analysis`, `R`, `RoD`, `Review of Design`, `Review of Document`, `Review of Doc`, `I`, `Inspection`, compared without regard to letter case and to leading and trailing spaces |
 | V11 | It holds more than 500 requirement rows |
-| V12 | The cells in columns A, B and C of the rows below row 1 of sheet `Requirements` hold more than 10 000 000 characters in total, spaces included. When V12 applies, it is the only violation reported. |
+| V12 | The cells in columns A, B, C and D of the rows below row 1 of sheet `Requirements` hold more than 10 000 000 characters in total, spaces included. When V12 applies, it is the only violation reported. |
 
 A requirement row is a row below row 1 not ignored under FUN-004.
 
@@ -278,3 +350,22 @@ Matching rules:
 | A7 | is a complete sentence in positive form stating what is needed, not how | ECSS-E-ST-10-06C 8.3.1 | no |
 | A8 | has a declared verification method suited to it, judged on the declared methods as a whole | ECSS-E-ST-10-02C | yes, when C3 is FAIL |
 | S1 | has no spelling error; British and American spellings, acronyms and technical terms are correct | Project rule | no |
+
+#### Table 7-4: Customer requirement IDs (V1.1)
+
+1. An ID of a `Traceability` cell matches a customer requirement ID when the two are equal after removing leading and trailing whitespace and replacing each sequence of whitespace with one space, without regard to letter case. Hyphens (`-`) and full stops (`.`) count: `3.2.1` and `3.21` are different IDs.
+2. Two customer requirement IDs are the same ID under rule 1.
+3. An ID appears in a text as a whole word when the character before it and the character after it are not a letter, a digit, or `_`.
+4. The shape of an ID is the ID with each sequence of digits replaced by one placeholder: `SYS-010` and `SYS-7` have the same shape.
+
+#### Table 7-5: Status of a customer requirement (V1.1)
+
+The first row that applies sets the status.
+
+| Status | Colour | The customer requirement |
+|--------|--------|--------------------------|
+| NOT COVERED | `FFC7CE` | is cited by no requirement |
+| COVERED | `C6EFCE` | has at least one `DERIVED` link, and every part of FUN-050 is covered by at least one requirement |
+| PARTIAL | `FFEB9C` | has at least one `DERIVED` link, and at least one part of FUN-050 is covered by no requirement |
+| CONTESTED | `FFEB9C` | is cited, and every link to it is `NOT_DERIVED` |
+| NOT EVALUATED | `D9D9D9` | in every other case: a link to it, or its coverage judgement, has no valid AI result |

@@ -9,7 +9,12 @@
 | T-005 | [Validate an uploaded requirements file](T-005-validate-uploaded-file.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002, FUN-003, FUN-004 | T-004 | APPROVED |
 | T-006 | [Run code checks C1–C3 on a requirement](T-006-code-checks.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-005, FUN-006, FUN-007, FUN-008 | T-005 | APPROVED |
 | T-007 | [Compute the score and status of a requirement](T-007-score-and-status.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-015, FUN-016, FUN-017, DES-003 | T-006 | APPROVED |
-| T-008 | [Update the Software User Manual to Baseline T-007](T-008-sum-baseline-t007.md) | DOC | 2026-11-18-ecss-documentation-design.md | none | T-007 | IN PROGRESS |
+| T-008 | [Update the Software User Manual to Baseline T-007](T-008-sum-baseline-t007.md) | DOC | 2026-11-18-ecss-documentation-design.md | none | T-007 | APPROVED |
+| T-009 | [Give the slow-fixture validation tests a time limit that covers their fixture](T-009-test-time-limits.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002 | T-008 | APPROVED |
+| T-010 | [Validate the response of the AI service](T-010-validate-ai-response.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | IF-002; rules of FUN-009 to FUN-014 | T-009 | APPROVED |
+| T-011 | [Simulate the AI review with recorded responses](T-011-fake-reviewer.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | DES-006 (fake only) | T-010 | APPROVED |
+| T-012 | [Define the system prompt and the request message of the AI review](T-012-prompt-and-request.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | DES-005; IF-003 (request content) | T-011 | APPROVED |
+| T-013 | [Add the `Traceability` column to the requirements template](T-013-traceability-column.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-001, FUN-002 (V04, V12), FUN-004, IF-003 | T-012 | TODO |
 
 ## V1 plan
 
@@ -17,10 +22,13 @@ The next tasks of V1, in order. Each task file is written only after the task be
 
 | Order | Task | Kind | Requirements |
 |-------|------|------|--------------|
-| 1 | Documentation batch 1: DDF, DJF, TR updated by Claude; SUM by T-008 | DOC | — |
-| 2 | Give the unstable test T-005 AC27 a time limit that covers its fixture (`docs/ecss/TR.md` § 5.1, PB-5) | DEV | FUN-002 |
-| 3 | `reviewRequirements` interface, response schema, fake implementation | DEV | DES-004, DES-006, IF-002 |
-| 4 | Claude implementation of `reviewRequirements` and system prompt | DEV | FUN-009 to FUN-014, IF-001, IF-003, IF-005, IF-006, DES-005 |
+| 1 | Documentation batch 1: DDF, DJF, TR updated by Claude; SUM by T-008. Closed 2026-11-24 | DOC | — |
+| 2 | T-009: time limits of the slow-fixture validation tests (`docs/ecss/TR.md` § 5.1, PB-5) | DEV | FUN-002 |
+| 3 | T-010: response schema and its validation | DEV | IF-002; rules of FUN-009 to FUN-014 |
+| 3b | T-011: interface types and simulated AI with recorded responses | DEV | DES-006 (fake only) |
+| 4 | T-012: system prompt and request message | DEV | DES-005; IF-003 (request content) |
+| 4a | T-013: `Traceability` column in the template, ignored by the review (added 2026-11-25 with the V1.1 design: one template for every version) | DEV | FUN-001, FUN-002 (V04, V12), FUN-004, IF-003 |
+| 4b | Claude implementation of `reviewRequirements` and selection by `REVIEWER_FAKE_AI` | DEV | FUN-009 to FUN-014, IF-001, IF-003, IF-005, IF-006, DES-004, DES-006 |
 | 5 | Verdict memory | DEV | FUN-026, FUN-027, FUN-029, CFG-001 |
 | 6 | Review job: batching, progress, failure handling | DEV | FUN-018, IF-004, OPS-003 |
 | 7 | Results page: table, clear memory control, missing key message | DEV | FUN-019, FUN-028, OPS-002, OPS-004 |
@@ -28,3 +36,7 @@ The next tasks of V1, in order. Each task file is written only after the task be
 | 9 | End-to-end test with the fake AI | DEV | all FUN, through the page |
 | 10 | Live test against the AI service on reference requirements | DEV | FUN-009 to FUN-014 |
 | — | Documentation batch 3, closing V1 | DOC | — |
+
+## V1.1 plan
+
+Traceability to the customer requirements, `docs/specs/2026-11-25-v1.1-traceability-design.md`, requirements FUN-030 to FUN-057, IF-007 to IF-010, OPS-005 to OPS-007, CFG-002, DES-010 to DES-018 in `docs/ecss/TS.md`. Its tasks are written after documentation batch 3 closes V1. Only the template column is part of V1 (T-013).
