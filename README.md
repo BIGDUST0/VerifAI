@@ -181,11 +181,11 @@ The workbook definition is shared by the generator and validator. `src/review` c
 
 ## How it was built
 
-Built entirely by AI agents, under a spec-driven, reviewed, ECSS-documented workflow.
+Spec-driven, reviewed, ECSS-documented workflow built by Davide Finco, while the code is built by AI agents following the workflow.
 
 ```mermaid
 flowchart LR
-    Human["Human partner · Approves designs and user-visible decisions"]
+    Human["Engineer · Approves designs and user-visible decisions"]
     Claude["Claude · Design, tasks and review"]
     Codex["Codex · Code, tests and report"]
     Human <--> Claude
