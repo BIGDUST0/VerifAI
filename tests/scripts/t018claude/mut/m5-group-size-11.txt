@@ -1,0 +1,164 @@
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ❯ tests/review/job.test.ts (11 tests | 4 failed) 256ms
+   ❯ runReview (11)
+     × sends the requirements to the AI in groups of 10, in file order 129ms
+     × reports the progress after reading the memory and after each group 32ms
+     × stores every valid result it receives 10ms
+     × continues with the next groups when a request fails 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/review/job.test.ts > runReview > sends the requirements to the AI in groups of 10, in file order
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -118,12 +118,10 @@
+        "text": "The system shall do task 10.",
+        "verificationMethods": [
+          "T",
+        ],
+      },
+-   ],
+-   [
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
+@@ -132,10 +130,12 @@
+        "text": "The system shall do task 11.",
+        "verificationMethods": [
+          "T",
+        ],
+      },
++   ],
++   [
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
+@@ -240,12 +240,10 @@
+        "text": "The system shall do task 20.",
+        "verificationMethods": [
+          "T",
+        ],
+      },
+-   ],
+-   [
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
+@@ -266,10 +264,12 @@
+        "text": "The system shall do task 22.",
+        "verificationMethods": [
+          "T",
+        ],
+      },
++   ],
++   [
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
+
+ ❯ tests/review/job.test.ts:94:19
+     92|     const { calls, review } = recorder(allOk(MODEL));
+     93|     await runReview(reqs(1, 23), options(review));
+     94|     expect(calls).toEqual([items(1, 10), items(11, 20), items(21, 23)]…
+       |                   ^
+     95|   });
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/review/job.test.ts > runReview > reports the progress after reading the memory and after each group
+AssertionError: expected [ { processed: +0, total: 23 }, …(3) ] to deeply equal [ { processed: +0, total: 23 }, …(3) ]
+
+- Expected
++ Received
+
+@@ -2,15 +2,15 @@
+    {
+      "processed": 0,
+      "total": 23,
+    },
+    {
+-     "processed": 10,
++     "processed": 11,
+      "total": 23,
+    },
+    {
+-     "processed": 20,
++     "processed": 22,
+      "total": 23,
+    },
+    {
+      "processed": 23,
+      "total": 23,
+
+ ❯ tests/review/job.test.ts:100:22
+     98|     const { review } = recorder(allOk(MODEL));
+     99|     await runReview(reqs(1, 23), options(review));
+    100|     expect(progress).toEqual([
+       |                      ^
+    101|       { processed: 0, total: 23 },
+    102|       { processed: 10, total: 23 },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/review/job.test.ts > runReview > stores every valid result it receives
+TypeError: Cannot read properties of undefined (reading 'ok')
+ ❯ runReview tests/scripts/t018claude/mut/m5-group-size-11.mjs:33:42
+     31|         for (const [position, index] of group.entries()) {
+     32|             const outcome = batch.outcomes[position];
+     33|             evaluations[index] = outcome.ok
+       |                                          ^
+     34|                 ? { review: outcome.review, source: "ai", model: batch…
+     35|                 : { review: null, source: null, model: null, notEvalua…
+ ❯ tests/review/job.test.ts:130:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/review/job.test.ts > runReview > continues with the next groups when a request fails
+AssertionError: expected [ { status: 'GREEN', …(1) }, …(9) ] to deeply equal [ …(10) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    {
+-     "notEvaluatedReason": "error",
+-     "status": "NOT EVALUATED",
++     "notEvaluatedReason": null,
++     "status": "GREEN",
+    },
+    {
+      "notEvaluatedReason": "error",
+      "status": "NOT EVALUATED",
+    },
+
+ ❯ tests/review/job.test.ts:146:109
+    144|     expect(calls.length).toEqual(3);
+    145|     expect(results.slice(0, 10).map(({ status }) => status)).toEqual(A…
+    146|     expect(results.slice(10, 20).map(({ status, notEvaluatedReason }) …
+       |                                                                                                             ^
+    147|       Array.from({ length: 10 }, () => ({ status: "NOT EVALUATED", not…
+    148|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 7 passed (11)
+   Start at  23:28:16
+   Duration  1.16s (import 45%, tests 32%, transform 21%, worker 2%)
+

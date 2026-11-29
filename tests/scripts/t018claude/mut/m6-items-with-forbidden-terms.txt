@@ -1,0 +1,477 @@
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ❯ tests/review/job.test.ts (11 tests | 3 failed) 159ms
+   ❯ runReview (11)
+     × sends the requirements to the AI in groups of 10, in file order 76ms
+     × does not send the requirements found in the verdict memory 16ms
+     × marks a requirement without a valid AI result NOT EVALUATED, with its reason and its code checks 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/review/job.test.ts > runReview > sends the requirements to the AI in groups of 10, in file order
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -3,10 +3,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-1",
+        "text": "The system shall do task 1.",
+        "verificationMethods": [
+          "T",
+@@ -15,10 +16,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-2",
+        "text": "The system shall do task 2.",
+        "verificationMethods": [
+          "T",
+@@ -27,10 +29,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-3",
+        "text": "The system shall do task 3.",
+        "verificationMethods": [
+          "T",
+@@ -39,10 +42,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-4",
+        "text": "The system shall do task 4.",
+        "verificationMethods": [
+          "T",
+@@ -51,10 +55,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-5",
+        "text": "The system shall do task 5.",
+        "verificationMethods": [
+          "T",
+@@ -63,10 +68,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-6",
+        "text": "The system shall do task 6.",
+        "verificationMethods": [
+          "T",
+@@ -75,10 +81,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-7",
+        "text": "The system shall do task 7.",
+        "verificationMethods": [
+          "T",
+@@ -87,10 +94,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-8",
+        "text": "The system shall do task 8.",
+        "verificationMethods": [
+          "T",
+@@ -99,10 +107,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-9",
+        "text": "The system shall do task 9.",
+        "verificationMethods": [
+          "T",
+@@ -111,10 +120,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-10",
+        "text": "The system shall do task 10.",
+        "verificationMethods": [
+          "T",
+@@ -125,10 +135,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-11",
+        "text": "The system shall do task 11.",
+        "verificationMethods": [
+          "T",
+@@ -137,10 +148,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-12",
+        "text": "The system shall do task 12.",
+        "verificationMethods": [
+          "T",
+@@ -149,10 +161,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-13",
+        "text": "The system shall do task 13.",
+        "verificationMethods": [
+          "T",
+@@ -161,10 +174,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-14",
+        "text": "The system shall do task 14.",
+        "verificationMethods": [
+          "T",
+@@ -173,10 +187,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-15",
+        "text": "The system shall do task 15.",
+        "verificationMethods": [
+          "T",
+@@ -185,10 +200,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-16",
+        "text": "The system shall do task 16.",
+        "verificationMethods": [
+          "T",
+@@ -197,10 +213,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-17",
+        "text": "The system shall do task 17.",
+        "verificationMethods": [
+          "T",
+@@ -209,10 +226,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-18",
+        "text": "The system shall do task 18.",
+        "verificationMethods": [
+          "T",
+@@ -221,10 +239,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-19",
+        "text": "The system shall do task 19.",
+        "verificationMethods": [
+          "T",
+@@ -233,10 +252,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-20",
+        "text": "The system shall do task 20.",
+        "verificationMethods": [
+          "T",
+@@ -247,10 +267,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-21",
+        "text": "The system shall do task 21.",
+        "verificationMethods": [
+          "T",
+@@ -259,10 +280,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-22",
+        "text": "The system shall do task 22.",
+        "verificationMethods": [
+          "T",
+@@ -271,10 +293,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-23",
+        "text": "The system shall do task 23.",
+        "verificationMethods": [
+          "T",
+
+ ❯ tests/review/job.test.ts:94:19
+     92|     const { calls, review } = recorder(allOk(MODEL));
+     93|     await runReview(reqs(1, 23), options(review));
+     94|     expect(calls).toEqual([items(1, 10), items(11, 20), items(21, 23)]…
+       |                   ^
+     95|   });
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/review/job.test.ts > runReview > does not send the requirements found in the verdict memory
+AssertionError: expected [ [ { id: 'REQ-1', …(3) }, …(9) ] ] to deeply equal [ [ { id: 'REQ-1', …(3) }, …(9) ] ]
+
+- Expected
++ Received
+
+@@ -3,10 +3,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-1",
+        "text": "The system shall do task 1.",
+        "verificationMethods": [
+          "T",
+@@ -15,10 +16,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-3",
+        "text": "The system shall do task 3.",
+        "verificationMethods": [
+          "T",
+@@ -27,10 +29,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-4",
+        "text": "The system shall do task 4.",
+        "verificationMethods": [
+          "T",
+@@ -39,10 +42,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-6",
+        "text": "The system shall do task 6.",
+        "verificationMethods": [
+          "T",
+@@ -51,10 +55,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-7",
+        "text": "The system shall do task 7.",
+        "verificationMethods": [
+          "T",
+@@ -63,10 +68,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-8",
+        "text": "The system shall do task 8.",
+        "verificationMethods": [
+          "T",
+@@ -75,10 +81,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-9",
+        "text": "The system shall do task 9.",
+        "verificationMethods": [
+          "T",
+@@ -87,10 +94,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-10",
+        "text": "The system shall do task 10.",
+        "verificationMethods": [
+          "T",
+@@ -99,10 +107,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-11",
+        "text": "The system shall do task 11.",
+        "verificationMethods": [
+          "T",
+@@ -111,10 +120,11 @@
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
++         "forbiddenTerms": [],
+        },
+        "id": "REQ-12",
+        "text": "The system shall do task 12.",
+        "verificationMethods": [
+          "T",
+
+ ❯ tests/review/job.test.ts:114:19
+    112|     const { calls, review } = recorder(allOk(MODEL));
+    113|     const results = await runReview(reqs(1, 12), options(review));
+    114|     expect(calls).toEqual([[
+       |                   ^
+    115|       item(1), item(3), item(4), item(6), item(7), item(8), item(9), i…
+    116|     ]]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/review/job.test.ts > runReview > marks a requirement without a valid AI result NOT EVALUATED, with its reason and its code checks
+AssertionError: expected { id: 'REQ-4', …(3) } to deeply equal { id: 'REQ-4', …(3) }
+
+- Expected
++ Received
+
+  {
+    "codeChecks": {
+      "C1": "FAIL",
+      "C2": "FAIL",
+      "C3": "FAIL",
++     "forbiddenTerms": [
++       "relevant",
++     ],
+    },
+    "id": "REQ-4",
+    "text": "The system will provide relevant data.",
+    "verificationMethods": [],
+  }
+
+ ❯ tests/review/job.test.ts:198:25
+    196|     const requirements = [req(1), req(2), req(3), failedChecksRequirem…
+    197|     const results = await runReview(requirements, options(review));
+    198|     expect(calls[0][3]).toEqual({
+       |                         ^
+    199|       id: "REQ-4",
+    200|       text: "The system will provide relevant data.",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 8 passed (11)
+   Start at  23:28:21
+   Duration  935ms (import 51%, tests 26%, transform 22%, worker 2%)
+

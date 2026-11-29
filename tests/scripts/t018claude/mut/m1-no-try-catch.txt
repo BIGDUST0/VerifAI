@@ -1,0 +1,29 @@
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ❯ tests/review/job.test.ts (11 tests | 1 failed) 219ms
+   ❯ runReview (11)
+     × continues and returns every result when the verdict memory cannot be written 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/review/job.test.ts > runReview > continues and returns every result when the verdict memory cannot be written
+Error: EEXIST: file already exists, mkdir 'D:\VSCode\Projects\AI Agents\tests\tmp\job-BfwwbE\blocker'
+ ❯ rememberVerdicts src/review/verdict-memory.ts:83:3
+     81|
+     82|   const temporaryPath = filePath + ".tmp";
+     83|   mkdirSync(path.dirname(filePath), { recursive: true });
+       |   ^
+     84|   writeFileSync(temporaryPath, JSON.stringify(memory));
+     85|   renameSync(temporaryPath, filePath);
+ ❯ runReview tests/scripts/t018claude/mut/m1-no-try-catch.mjs:37:9
+ ❯ tests/review/job.test.ts:223:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  23:27:53
+   Duration  1.43s (import 54%, transform 22%, tests 22%, worker 2%)
+

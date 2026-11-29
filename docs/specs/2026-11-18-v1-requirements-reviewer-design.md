@@ -285,6 +285,15 @@ Per ogni `FAIL` l'AI scrive una frase che spiega cosa non va in quel requisito.
 - Una revisione è un job in memoria del server. La pagina ne chiede lo stato ogni secondo e mostra l'avanzamento.
 - Ricaricare la pagina o chiudere l'app durante una revisione la fa perdere: va rilanciata. I verdetti già ottenuti restano nella memoria dei verdetti (8.8.3), quindi rilanciarla non li paga di nuovo.
 - *Scelta di Claude: lo stato del job non va su disco.*
+- *Decisi da te il 2026-11-29, durante la scrittura del task del job:*
+  - **Conteggio dell'avanzamento:** il totale è il numero di requisiti del file. I requisiti trovati nella memoria dei verdetti contano come processati appena la revisione parte; poi il conteggio sale di un gruppo alla volta.
+  - **Memoria non scrivibile:** prima di avviare una revisione, la pagina avvisa che il salvataggio nella memoria può fallire se `data/verdict-memory.json` è aperto in un altro programma, e consiglia di chiuderlo. Il testo esatto si decide con te nel task della pagina. Se il salvataggio di un gruppo fallisce comunque, la revisione continua e mostra tutti i risultati; i verdetti di quel gruppo non vengono salvati, e al giro dopo tornano all'AI. Nessun altro messaggio. *Così Claude ha letto la tua risposta: l'avviso viene prima, e l'ingegnere sceglie se chiudere il file.*
+- *Scelte di Claude, aggiunte il 2026-11-29 durante la scrittura dello stesso task. Non cambiano ciò che l'utente vede:*
+  - **Divisione del lavoro.** Il job è prima una funzione di libreria, `runReview` in `src/review/job.ts`, che trasforma i requisiti validati in un risultato per requisito e segnala l'avanzamento. Le route (caricamento, avvio, stato) e la pagina vengono nei task successivi.
+  - **Ordine.** La memoria si legge una volta, all'inizio, per tutti i requisiti. Quelli non trovati vanno all'AI nell'ordine del file, a gruppi di 10 consecutivi, uno dopo l'altro. Dopo ogni gruppo si salvano i suoi verdetti validi e si aggiorna l'avanzamento: chiudere l'app a metà lascia in memoria i gruppi già finiti.
+  - **Testi ripetuti.** Due requisiti con lo stesso testo e lo stesso metodo, non trovati in memoria, vanno entrambi all'AI. È raro (V07 vieta solo gli ID ripetuti), e evitarlo complicherebbe l'indicazione della fonte del verdetto.
+  - **Modello richiesto.** Il job riceve il modello richiesto insieme alla funzione di revisione, perché è parte della chiave della memoria (§ 8.8.3). Chi avvia il job (la route) passa `claude-opus-5-5` con Claude e `fake-model` con l'AI simulata.
+  - **Risultato di un requisito:** riga, ID, testo, metodi dichiarati; C1–C3 con i termini vietati trovati; la revisione dell'AI, o nessuna; la fonte (`memory` o `ai`); il modello che l'ha prodotta; il motivo del `NOT EVALUATED` (`schema`, `rule`, `error`, `refusal`); score e status (§ 8.5). Come mostrare il motivo si decide nel task della pagina.
 
 ### 8.8.3 Memoria dei verdetti
 

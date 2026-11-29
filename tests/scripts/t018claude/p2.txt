@@ -1,0 +1,43 @@
+
+> requirements-reviewer@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+(node:14420) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ tests/server/startup.test.ts (10 tests | 10 skipped) 23000ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/server/startup.test.ts > startup
+Error: Application exited before startup: 1
+
+> requirements-reviewer@0.1.0 start
+> next build && next start --hostname 127.0.0.1 --port 3000
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config took 60ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.3s
+  Running TypeScript ...
+
+
+ ❯ tests/server/startup.test.ts:36:15
+     34|     while (Date.now() < deadline) {
+     35|       if (spawnError || server.exitCode !== null) {
+     36|         throw new Error(`Application exited before startup: ${spawnErr…
+       |               ^
+     37|       }
+     38|       try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  244 passed | 10 skipped (254)
+   Start at  23:11:47
+   Duration  36.44s (tests 74%, import 25%)
+

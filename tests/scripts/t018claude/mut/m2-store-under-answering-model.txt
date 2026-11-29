@@ -1,0 +1,79 @@
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ❯ tests/review/job.test.ts (11 tests | 1 failed) 468ms
+   ❯ runReview (11)
+     × stores the results under the requested model 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/review/job.test.ts > runReview > stores the results under the requested model
+AssertionError: expected [ null ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+-   {
+-     "model": "fake-model-answer",
+-     "review": {
+-       "A1": {
+-         "finding": null,
+-         "result": "PASS",
+-       },
+-       "A2": {
+-         "finding": null,
+-         "result": "PASS",
+-       },
+-       "A3": {
+-         "finding": null,
+-         "result": "PASS",
+-       },
+-       "A4": {
+-         "finding": null,
+-         "result": "PASS",
+-       },
+-       "A5": {
+-         "finding": null,
+-         "result": "PASS",
+-       },
+-       "A6": {
+-         "finding": null,
+-         "result": "PASS",
+-       },
+-       "A7": {
+-         "finding": null,
+-         "result": "PASS",
+-       },
+-       "A8": {
+-         "finding": null,
+-         "result": "PASS",
+-       },
+-       "S1": {
+-         "corrections": [],
+-         "result": "PASS",
+-       },
+-       "methodRationale": null,
+-       "suggestedRequirements": [],
+-       "suggestedVerificationMethods": [],
+-     },
+-   },
++   null,
+  ]
+
+ ❯ tests/review/job.test.ts:236:65
+    234|     const { review } = recorder(allOk("fake-model-answer"));
+    235|     await runReview([req(1)], { ...options(review), requestedModel: "f…
+    236|     expect(recallVerdicts(memoryPath, "fake-model", [item(1)])).toEqua…
+       |                                                                 ^
+    237|       { model: "fake-model-answer", review: REVIEW },
+    238|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  23:27:59
+   Duration  1.60s (import 44%, tests 40%, transform 15%, worker 1%)
+

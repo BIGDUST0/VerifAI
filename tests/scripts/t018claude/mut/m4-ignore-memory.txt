@@ -1,0 +1,151 @@
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ❯ tests/review/job.test.ts (11 tests | 2 failed) 276ms
+   ❯ runReview (11)
+     × does not send the requirements found in the verdict memory 61ms
+     × returns the fields of a requirement found in the verdict memory 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/review/job.test.ts > runReview > does not send the requirements found in the verdict memory
+AssertionError: expected [ …(2) ] to deeply equal [ [ { id: 'REQ-1', …(3) }, …(9) ] ]
+
+- Expected
++ Received
+
+@@ -16,10 +16,22 @@
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
+        },
++       "id": "REQ-2",
++       "text": "The system shall do task 2.",
++       "verificationMethods": [
++         "T",
++       ],
++     },
++     {
++       "codeChecks": {
++         "C1": "PASS",
++         "C2": "PASS",
++         "C3": "PASS",
++       },
+        "id": "REQ-3",
+        "text": "The system shall do task 3.",
+        "verificationMethods": [
+          "T",
+        ],
+@@ -30,10 +42,22 @@
+          "C2": "PASS",
+          "C3": "PASS",
+        },
+        "id": "REQ-4",
+        "text": "The system shall do task 4.",
++       "verificationMethods": [
++         "T",
++       ],
++     },
++     {
++       "codeChecks": {
++         "C1": "PASS",
++         "C2": "PASS",
++         "C3": "PASS",
++       },
++       "id": "REQ-5",
++       "text": "The system shall do task 5.",
+        "verificationMethods": [
+          "T",
+        ],
+      },
+      {
+@@ -94,10 +118,12 @@
+        "text": "The system shall do task 10.",
+        "verificationMethods": [
+          "T",
+        ],
+      },
++   ],
++   [
+      {
+        "codeChecks": {
+          "C1": "PASS",
+          "C2": "PASS",
+          "C3": "PASS",
+
+ ❯ tests/review/job.test.ts:114:19
+    112|     const { calls, review } = recorder(allOk(MODEL));
+    113|     const results = await runReview(reqs(1, 12), options(review));
+    114|     expect(calls).toEqual([[
+       |                   ^
+    115|       item(1), item(3), item(4), item(6), item(7), item(8), item(9), i…
+    116|     ]]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/review/job.test.ts > runReview > returns the fields of a requirement found in the verdict memory
+AssertionError: expected [ { row: 2, id: 'REQ-1', …(9) } ] to deeply equal [ { row: 2, id: 'REQ-1', …(9) } ]
+
+- Expected
++ Received
+
+@@ -5,16 +5,16 @@
+        "C2": "PASS",
+        "C3": "PASS",
+        "forbiddenTerms": [],
+      },
+      "id": "REQ-1",
+-     "model": "claude-fallback-model",
++     "model": "claude-opus-5-5",
+      "notEvaluatedReason": null,
+      "review": {
+        "A1": {
+-         "finding": "The response time is not quantified.",
+-         "result": "FAIL",
++         "finding": null,
++         "result": "PASS",
+        },
+        "A2": {
+          "finding": null,
+          "result": "PASS",
+        },
+@@ -45,18 +45,16 @@
+        "S1": {
+          "corrections": [],
+          "result": "PASS",
+        },
+        "methodRationale": null,
+-       "suggestedRequirements": [
+-         "The system shall respond within [TBD: maximum response time].",
+-       ],
++       "suggestedRequirements": [],
+        "suggestedVerificationMethods": [],
+      },
+      "row": 2,
+-     "score": 92,
+-     "source": "memory",
++     "score": 100,
++     "source": "ai",
+      "status": "GREEN",
+      "text": "The system shall do task 1.",
+      "verificationMethods": [
+        "T",
+      ],
+
+ ❯ tests/review/job.test.ts:170:56
+    168|     });
+    169|     const { calls, review } = recorder(allOk(MODEL));
+    170|     expect(await runReview([req(1)], options(review))).toEqual([{
+       |                                                        ^
+    171|       ...req(1),
+    172|       codeChecks: { ...PASS_CHECKS, forbiddenTerms: [] },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)
+   Start at  23:28:10
+   Duration  1.32s (import 43%, tests 32%, transform 22%, worker 3%)
+

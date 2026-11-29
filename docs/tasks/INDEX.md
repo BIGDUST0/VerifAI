@@ -19,6 +19,7 @@
 | T-015 | [Store and recall AI verdicts in the verdict memory file](T-015-verdict-memory.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-026 (key and lookup), FUN-027 (what is stored), FUN-029, FUN-058, CFG-001 | T-014 | APPROVED |
 | T-016 | [Update the Software User Manual to Baseline T-015](T-016-sum-baseline-t015.md) | DOC | 2026-11-18-ecss-documentation-design.md | none | T-015 | APPROVED |
 | T-017 | [Present the project in a README](T-017-readme.md) | DOC | 2026-11-29-readme-design.md | none | T-016 | APPROVED |
+| T-018 | [Run a review over the validated requirements, with the verdict memory and groups of 10](T-018-review-job.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | IF-004, OPS-003, FUN-026 (no AI call for a stored result), FUN-027 (every valid result stored), FUN-059, FUN-017 (C1–C3 reported); progress count of FUN-018 | T-015 | APPROVED |
 
 ## V1 plan
 
@@ -35,8 +36,9 @@ The next tasks of V1, in order. Each task file is written only after the task be
 | 4b | T-014: Claude implementation of `reviewRequirements` and selection by `REVIEWER_FAKE_AI`. IF-006 (key from `.env.local`) is proven by the live test of order 10, which is the first to use the real key | DEV | IF-001, IF-003, IF-005, DES-004, DES-006 |
 | 5 | T-015: verdict memory file, key, store and recall. It is the 14th `DEV` task: documentation batch 2 follows its approval | DEV | FUN-026 (key and lookup), FUN-027 (what is stored), FUN-029, FUN-058, CFG-001 |
 | 5a | Documentation batch 2: DDF, DJF, TR updated by Claude on 2026-11-29 to Baseline T-015; SUM by T-016. Closed 2026-11-29 | DOC | — |
-| 6 | Review job: batching, progress, failure handling; skipping the AI for requirements found in the verdict memory, storing every valid result | DEV | FUN-018, IF-004, OPS-003, FUN-026 (without sending), FUN-027 (every result) |
-| 7 | Results page: table, clear memory control, missing key message | DEV | FUN-019, FUN-028, OPS-002, OPS-004 |
+| 6 | T-018: `runReview`, the review job as a library function: groups of 10, progress count, failure handling, skipping the AI for requirements found in the verdict memory, storing every valid result, continuing when the memory cannot be written | DEV | IF-004, OPS-003, FUN-026, FUN-027, FUN-059, FUN-017 (C1–C3); progress count of FUN-018 |
+| 6a | Upload and review routes (added 2026-11-29 when the job was split): upload with the 5 MB limit before reading the body and the `Origin` check (spec § 8.11), validation and capped error list, job registry in memory, start and status endpoints, selection of the reviewer and of the requested model | DEV | FUN-002 (no AI call for a rejected file), FUN-003 (errors returned), FUN-018 (status served), OPS-002 (no review without a key) |
+| 7 | Page: upload, error list, notice about the memory file, progress refreshed every second, results table, clear memory control, missing key message | DEV | FUN-003, FUN-018, FUN-019, FUN-028, FUN-060, OPS-002, OPS-004 |
 | 8 | Export of the reviewed file | DEV | FUN-020 to FUN-025 |
 | 9 | End-to-end test with the fake AI | DEV | all FUN, through the page |
 | 10 | Live test against the AI service on reference requirements; also checks `REVIEW_EFFORT` and `REVIEW_MAX_TOKENS` (spec § 8.8.6) | DEV | FUN-009 to FUN-014, IF-006 |
