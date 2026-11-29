@@ -14,7 +14,8 @@
 | T-010 | [Validate the response of the AI service](T-010-validate-ai-response.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | IF-002; rules of FUN-009 to FUN-014 | T-009 | APPROVED |
 | T-011 | [Simulate the AI review with recorded responses](T-011-fake-reviewer.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | DES-006 (fake only) | T-010 | APPROVED |
 | T-012 | [Define the system prompt and the request message of the AI review](T-012-prompt-and-request.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | DES-005; IF-003 (request content) | T-011 | APPROVED |
-| T-013 | [Add the `Traceability` column to the requirements template](T-013-traceability-column.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-001, FUN-002 (V04, V12), FUN-004, IF-003 | T-012 | TODO |
+| T-013 | [Add the `Traceability` column to the requirements template](T-013-traceability-column.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-001, FUN-002 (V04, V12), FUN-004, IF-003 | T-012 | APPROVED |
+| T-014 | [Review requirements with Claude, and select the simulated AI with `REVIEWER_FAKE_AI`](T-014-claude-reviewer.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | IF-001, IF-003, IF-005, DES-004, DES-006 | T-013 | APPROVED |
 
 ## V1 plan
 
@@ -28,13 +29,13 @@ The next tasks of V1, in order. Each task file is written only after the task be
 | 3b | T-011: interface types and simulated AI with recorded responses | DEV | DES-006 (fake only) |
 | 4 | T-012: system prompt and request message | DEV | DES-005; IF-003 (request content) |
 | 4a | T-013: `Traceability` column in the template, ignored by the review (added 2026-11-25 with the V1.1 design: one template for every version) | DEV | FUN-001, FUN-002 (V04, V12), FUN-004, IF-003 |
-| 4b | Claude implementation of `reviewRequirements` and selection by `REVIEWER_FAKE_AI` | DEV | FUN-009 to FUN-014, IF-001, IF-003, IF-005, IF-006, DES-004, DES-006 |
+| 4b | T-014: Claude implementation of `reviewRequirements` and selection by `REVIEWER_FAKE_AI`. IF-006 (key from `.env.local`) is proven by the live test of order 10, which is the first to use the real key | DEV | IF-001, IF-003, IF-005, DES-004, DES-006 |
 | 5 | Verdict memory | DEV | FUN-026, FUN-027, FUN-029, CFG-001 |
 | 6 | Review job: batching, progress, failure handling | DEV | FUN-018, IF-004, OPS-003 |
 | 7 | Results page: table, clear memory control, missing key message | DEV | FUN-019, FUN-028, OPS-002, OPS-004 |
 | 8 | Export of the reviewed file | DEV | FUN-020 to FUN-025 |
 | 9 | End-to-end test with the fake AI | DEV | all FUN, through the page |
-| 10 | Live test against the AI service on reference requirements | DEV | FUN-009 to FUN-014 |
+| 10 | Live test against the AI service on reference requirements; also checks `REVIEW_EFFORT` and `REVIEW_MAX_TOKENS` (spec § 8.8.6) | DEV | FUN-009 to FUN-014, IF-006 |
 | — | Documentation batch 3, closing V1 | DOC | — |
 
 ## V1.1 plan

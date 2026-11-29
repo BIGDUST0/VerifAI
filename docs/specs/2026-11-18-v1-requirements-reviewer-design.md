@@ -360,6 +360,39 @@ Serve a dare lo stesso verdetto a un requisito che non è cambiato, e a non paga
   - Il modello dichiarato è `fake-model`.
 - **Selezione** *(task dell'implementazione con Claude).* `reviewRequirements` usa l'AI simulata solo con `REVIEWER_FAKE_AI=1` (DES-006), e nessun altro modulo importa l'SDK (DES-004). Si verificano lì, quando esistono entrambe le implementazioni.
 
+### 8.8.6 Implementazione con Claude
+
+*Aggiunto il 2026-11-25, durante la scrittura di T-014. Scelte di Claude: non cambiano ciò che l'utente vede.*
+
+- **SDK:** `@anthropic-ai/sdk` 1.8.0, versione fissata. È la più recente pubblicata da almeno due settimane (2026-11-10), e ha già il fallback `"default"`, l'effort e la conversione dello schema zod.
+- **Modulo:** `src/review/review-requirements.ts` è l'unico modulo che importa l'SDK (DES-004). Contiene:
+  - `createClaudeReviewer(createMessage)`: costruisce la funzione di revisione intorno a una funzione che invia la richiesta. I test le passano un client simulato, quindi non chiamano mai l'API vera (§ 9);
+  - `claudeReviewRequirements`: la stessa funzione costruita con un client `Anthropic` vero, creato alla prima chiamata, con 2 tentativi ripetuti dall'SDK;
+  - **credenziale e host espliciti** *(rivisto il 2026-11-25, dopo la review di sicurezza di T-014)*. Il client riceve sempre `apiKey`, cioè `ANTHROPIC_API_KEY` senza spazi ai bordi, e `baseURL` `https://api.anthropic.com`. Senza opzioni, l'SDK 1.8.0 cercherebbe altre credenziali quando la chiave manca: `ANTHROPIC_AUTH_TOKEN`, token di identità, profili locali lasciati da altri strumenti. Un profilo può anche cambiare l'host. I requisiti partirebbero quindi con un'altra identità, o verso un altro server. Se `ANTHROPIC_API_KEY` è assente o vuota, la chiamata fallisce prima di creare il client e senza traffico di rete: tutti i requisiti del gruppo sono `error` (§ 8.8: senza chiave l'app non accetta revisioni). Anche `ANTHROPIC_BASE_URL` viene ignorata. Le opzioni le calcola la funzione `anthropicClientOptions(env)`, che restituisce `{ apiKey, baseURL }` oppure `null`;
+  - **intestazioni dall'ambiente** *(rivisto il 2026-11-25 dopo il secondo giro di review di T-014, e il 2026-11-26 dopo il BLOCKED della revisione 3)*. L'SDK legge sempre `ANTHROPIC_CUSTOM_HEADERS`, la variabile che Claude Code usa per le intestazioni dei gateway, e le aggiunge dopo quelle di autenticazione. Così può sostituire la chiave con un'altra credenziale.
+    - **Soluzione:** ogni richiesta passa all'SDK, nelle opzioni della singola chiamata, le intestazioni `{ Authorization: "Bearer <chiave>", "X-Api-Key": null }`. L'SDK applica le intestazioni della chiamata per ultime: per ogni nome toglie prima ogni valore precedente, senza distinguere maiuscole e minuscole, e `null` toglie l'intestazione.
+    - **Perché non `defaultHeaders`**, come diceva la revisione 3: l'SDK unisce le intestazioni dell'ambiente e `defaultHeaders` in un unico oggetto. Se l'ambiente scrive lo stesso nome due volte con maiuscole diverse, una delle due resta dopo la nostra e vince. Codex l'ha mostrato con l'SDK installato.
+    - **Rischio residuo accettato:** le altre intestazioni di quella variabile restano. Vanno comunque solo a `https://api.anthropic.com` e non cambiano l'identità;
+  - `selectReviewer(env)`: restituisce l'AI simulata se e solo se `env.REVIEWER_FAKE_AI` è esattamente `"1"`, altrimenti `claudeReviewRequirements`;
+  - `reviewRequirements`: chiama `selectReviewer(process.env)` a ogni chiamata.
+- **Richiesta:** una sola, non in streaming, con:
+  - modello `claude-opus-5-5`;
+  - `max_tokens` 16 000, che resta sotto il limite oltre il quale l'SDK pretende lo streaming;
+  - beta `server-side-fallback-2026-07-01` e `fallbacks: "default"`;
+  - prompt di sistema in un blocco con `cache_control` effimero;
+  - un messaggio utente con il testo di `buildReviewRequest` (IF-003);
+  - `output_config` con effort `high` e il formato `json_schema` ricavato da `reviewResponseSchema` con l'helper zod dell'SDK.
+
+  Non si imposta `thinking`: su questo modello il ragionamento adattivo è attivo comunque. Effort `high` perché il giudizio sui requisiti è un compito di ragionamento. Effort e `max_tokens` si verificano nel test con l'API vera (§ 9): se 10 requisiti con effort `high` superano i 16 000 token, quel gruppo risulta `NOT EVALUATED`.
+- **Risposta:**
+  - se la chiamata lancia un'eccezione, o fallisce dopo i tentativi dell'SDK, tutti i requisiti del gruppo sono `error` e il modello è `null`;
+  - con `stop_reason` `refusal` tutti sono `refusal`;
+  - con un `stop_reason` diverso da `end_turn`, per esempio `max_tokens`, tutti sono `schema`: una risposta incompleta non si legge (§ 8.11);
+  - con `end_turn`, il testo dei blocchi `text`, uniti nell'ordine, si legge come JSON e passa a `validateReviewResponse`. Un JSON illeggibile dà `schema` a tutti;
+  - il modello riportato è `model` della risposta, cioè quello che ha risposto davvero, anche dopo un fallback. Senza streaming l'API toglie la parte parziale del modello che ha rifiutato, quindi i blocchi `text` vengono tutti dal modello finale;
+  - un gruppo vuoto non fa chiamate e restituisce modello `null` e nessun esito;
+  - la funzione non lancia mai eccezioni (§ 8.8.5).
+
 ### 8.9 Costo e tempi
 
 Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requisito di prestazione nella V1.
@@ -409,7 +442,7 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
 *Aggiunto il 2026-11-19, dalla review di sicurezza di T-005 (`docs/reviews/T-005-review.md`). Sono vincoli tecnici, scelte di Claude: non cambiano ciò che l'utente vede.*
 
 - **Lettura del file:** `validateUpload` legge solo le righe presenti nel file. Per una cella, usa un testo che è sempre una stringa, anche quando la cella ha un collegamento.
-  - *Aggiunto il 2026-11-22, dal terzo giro di review di T-005.* Legge solo le celle presenti, senza crearne di nuove: una riga senza celle, o creata da un intervallo unito fuori dalle colonne A–C, non costa memoria.
+  - *Aggiunto il 2026-11-22, dal terzo giro di review di T-005.* Legge solo le celle presenti, senza crearne di nuove: una riga senza celle, o creata da un intervallo unito fuori dalle colonne A–D (A–C fino a T-013), non costa memoria.
   - Nella stessa chiamata, ogni valore ricavato da un testo (testo senza spazi ai bordi, chiave dell'ID, lunghezza, metodi) si calcola una volta sola per ogni testo distinto. Un testo lungo ripetuto in migliaia di righe, come permettono le stringhe condivise del formato `.xlsx`, costa quindi come una riga sola.
   - *Aggiunto dopo il quarto giro di review di T-005.* Lo stesso vale per un testo formattato (rich text), anche dentro un collegamento: il suo testo si ricava una volta sola per ogni testo formattato distinto, senza ricostruirlo a ogni riga.
 - **Elenco degli errori (route):** la route limita il numero di errori e la lunghezza di ogni ID prima di serializzare il risultato. Un ID può essere lungo quanto il file, e l'elenco può contenere migliaia di errori.
@@ -433,6 +466,11 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
   - una sola cella vicina al limite di V12: il conteggio dei caratteri Unicode per V09 costa circa 1,6 s e 324 MB di memoria temporanea per un file da 36 KB.
 
   Correzioni possibili, se un giorno servissero: togliere le cache per testo, ridondanti con V12; indicizzare gli ID con un'impronta a lunghezza fissa; contare V09 senza costruire un array.
+- **Aperto: vulnerabilità di `uuid`** *(rischio accettato, deciso da te il 2026-11-26)*. `npm audit` segnala GHSA-w5hq-g745-h8pq (moderata) su `uuid` 8.3.2, usato da `exceljs` 4.4.0, e quindi anche su `exceljs`.
+  - **Il difetto:** nelle versioni di `uuid` prima della 11.1.1, `v3`, `v5` e `v6` non controllano i limiti del buffer quando il chiamante ne passa uno.
+  - **Perché non ci riguarda:** `exceljs` chiama solo `uuidv4()`, senza buffer, in `lib/xlsx/xform/sheet/cf-ext/cf-rule-ext-xform.js` (formattazione condizionale, in scrittura). Le funzioni vulnerabili non sono mai chiamate. Verificato da Claude il 2026-11-25.
+  - **Perché non si corregge:** la correzione proposta da `npm` è tornare a `exceljs` 3.4.0, una versione maggiore indietro, mentre 4.4.0 è l'ultima pubblicata. Forzare `uuid` 11 con `overrides` richiederebbe un task e test sulla scrittura dei file Excel, per un rischio oggi nullo.
+  - **Da rivedere:** quando esce una nuova versione di `exceljs`, o se il progetto inizia a chiamare `uuid` direttamente.
 
 ## 9 Test attesi
 

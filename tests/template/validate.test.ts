@@ -9,6 +9,7 @@ describe("validateUpload", () => {
     requirements.getCell("A1").value = "ID";
     requirements.getCell("B1").value = "Requirement";
     requirements.getCell("C1").value = "Verification Method";
+    requirements.getCell("D1").value = "Traceability";
     const meta = workbook.addWorksheet("_meta");
     meta.getCell("A1").value = "template_version";
     meta.getCell("B1").value = 1;
@@ -32,6 +33,47 @@ describe("validateUpload", () => {
         { row: 5, id: "REQ-2", text: "The system shall stop.", verificationMethods: [] },
         { row: 6, id: "REQ-3", text: "The system shall log.", verificationMethods: ["R", "I"] },
       ],
+    });
+  });
+
+  it("leaves the Traceability column out of the returned requirements", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T", "SYS-1, SYS-2"]);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: true,
+      requirements: [{ row: 2, id: "REQ-1", text: "The system shall start.", verificationMethods: ["T"] }],
+    });
+  });
+
+  it("reports V04 for a missing Traceability header", async () => {
+    const { workbook, requirements } = standardFile();
+    requirements.getCell("D1").value = null;
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false, errors: [{ code: "V04", row: 1, column: "Traceability" }],
+    });
+  });
+
+  it("reports V06 and V08 for a row with only Traceability", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    setRow(requirements, 3, ["", "", "", "SYS-1"]);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false,
+      errors: [
+        { code: "V06", row: 3, column: "ID" },
+        { code: "V08", row: 3, column: "Requirement" },
+      ],
+    });
+  });
+
+  it("ignores a row whose Traceability holds only spaces", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    setRow(requirements, 3, ["", "", "", "   "]);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: true,
+      requirements: [{ row: 2, id: "REQ-1", text: "The system shall start.", verificationMethods: ["T"] }],
     });
   });
 
@@ -420,6 +462,42 @@ describe("validateUpload", () => {
       ok: false, errors: [{ code: "V12" }],
     });
   });
+
+  it("does not report V12 for exactly 10000000 characters with column D", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    requirements.getCell("D3").value = "x".repeat(9999971);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false,
+      errors: [
+        { code: "V06", row: 3, column: "ID" },
+        { code: "V08", row: 3, column: "Requirement" },
+      ],
+    });
+  });
+
+  it("reports V12 for 10000001 characters with column D", async () => {
+    const { workbook, requirements } = standardFile();
+    setRow(requirements, 2, ["REQ-1", "The system shall start.", "T"]);
+    requirements.getCell("D3").value = "x".repeat(9999972);
+    expect(await validateUpload(await workbook.xlsx.writeBuffer())).toEqual({
+      ok: false, errors: [{ code: "V12" }],
+    });
+  });
+
+  it("checks 5000 rows sharing a 1000000-character Traceability within 1000 ms", async () => {
+    const { workbook, requirements } = standardFile();
+    const long = "a".repeat(1000000);
+    for (let row = 3; row <= 5002; row++) {
+      setRow(requirements, row, [`REQ-${row}`, "The system shall start.", "T", long]);
+    }
+    const bytes = await workbook.xlsx.writeBuffer();
+    const start = performance.now();
+    const result = await validateUpload(bytes);
+    const elapsed = performance.now() - start;
+    expect(result).toEqual({ ok: false, errors: [{ code: "V12" }] });
+    expect(elapsed).toBeLessThan(1000);
+  }, 15000);
 
   it("reports only V12 when earlier rows have errors", async () => {
     const { workbook, requirements } = standardFile();

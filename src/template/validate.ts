@@ -136,10 +136,14 @@ export async function validateUpload(bytes: ArrayBuffer): Promise<ValidationResu
     totalTextLength += rawMethodText.length;
     if (totalTextLength > maxTextLength) return { ok: false, errors: [{ code: "V12" }] };
 
+    const rawTraceability = readCellText(currentRow, 4);
+    totalTextLength += rawTraceability.length;
+    if (totalTextLength > maxTextLength) return { ok: false, errors: [{ code: "V12" }] };
+
     const id = trimText(rawId);
     const text = trimText(rawText);
     const methodText = trimText(rawMethodText);
-    if (id === "" && text === "" && methodText === "") continue;
+    if (id === "" && text === "" && methodText === "" && trimText(rawTraceability) === "") continue;
     requirementCount++;
 
     if (id === "") {

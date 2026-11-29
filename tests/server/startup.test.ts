@@ -153,6 +153,7 @@ describe("startup", () => {
       expect(sheet.getCell("A1").value).toBe("ID");
       expect(sheet.getCell("B1").value).toBe("Requirement");
       expect(sheet.getCell("C1").value).toBe("Verification Method");
+      expect(sheet.getCell("D1").value).toBe("Traceability");
     }, 6000);
 
     it("links the template from the page", async () => {

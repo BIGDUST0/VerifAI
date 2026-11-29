@@ -7,4 +7,5 @@ export const TEMPLATE_COLUMNS = [
   { header: "ID", required: true },
   { header: "Requirement", required: true },
   { header: "Verification Method", required: false },
+  { header: "Traceability", required: false },
 ] as const;

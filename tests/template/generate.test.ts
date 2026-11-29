@@ -20,8 +20,9 @@ describe("generateTemplate", () => {
     expect(sheet.getCell("A1").value).toBe("ID");
     expect(sheet.getCell("B1").value).toBe("Requirement");
     expect(sheet.getCell("C1").value).toBe("Verification Method");
+    expect(sheet.getCell("D1").value).toBe("Traceability");
     expect(sheet.actualRowCount).toBe(1);
-    expect(sheet.actualColumnCount).toBe(3);
+    expect(sheet.actualColumnCount).toBe(4);
   });
 
   it("writes only template_version 1 in _meta", async () => {
