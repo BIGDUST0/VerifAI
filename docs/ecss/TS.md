@@ -5,8 +5,8 @@
 | Document | TS |
 | DRD | ECSS-E-ST-10-06C (6 March 2009), Annex A |
 | Product | Requirements review application |
-| Issue / Revision | 2 / 0 |
-| Date | 2026-11-25 |
+| Issue / Revision | 2 / 1 |
+| Date | 2026-11-29 |
 | Baseline | Versions: V1 (in development), V1.1 (designed) |
 | Owner | Claude |
 
@@ -24,6 +24,7 @@
 | 1 / 6 | 2026-11-23 | V1 | Table 7-2 rule 4: any whitespace separates the words of a term; FUN-007: terms reported once each, in order of first occurrence (decided by the human partner while writing T-006) |
 | 1 / 7 | 2026-11-25 | V1 | FUN-001, FUN-004, Table 7-1 V04 and V12: the template gains an optional column D `Traceability`, ignored by the review. One template serves every version (decided by the human partner). DES-004: the local AI model is V1.2, no longer V1.1 |
 | 2 / 0 | 2026-11-25 | V1, V1.1 | Requirements of V1.1, traceability to the customer requirements, from `docs/specs/2026-11-25-v1.1-traceability-design.md`: FUN-030 to FUN-057, IF-007 to IF-010, OPS-005 to OPS-007, CFG-002, DES-010 to DES-018, Tables 7-4 and 7-5, LP-4, EN-5, AD-4; EN-4 extended |
+| 2 / 1 | 2026-11-29 | V1, V1.1 | FUN-026: the model in the key is the model the application requests. FUN-058 added: an unreadable verdict memory file is an empty memory. CFG-001: the verdict memory file is `data/verdict-memory.json` (decided by the human partner while writing the verdict memory task) |
 
 ## How This Document Is Maintained
 
@@ -187,10 +188,11 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
 |----|-------------|--------|-----------|-----------|---------------|--------|
-| FUN-026 | The application shall reuse, for a requirement, the stored AI result whose key matches its requirement text, declared verification method, checklist version, AI model, and system prompt version, without sending that requirement to the AI service. | T | LP-2 | none | Unchanged requirements keep their verdict and cost nothing; decided by the human partner | 8.8.3 |
+| FUN-026 | The application shall reuse, for a requirement, the stored AI result whose key matches its requirement text, declared verification method, checklist version, AI model requested by the application, and system prompt version, without sending that requirement to the AI service. | T | LP-2 | none | Unchanged requirements keep their verdict and cost nothing; decided by the human partner | 8.8.3 |
 | FUN-027 | The application shall store in the verdict memory every valid AI result it receives, and no other result. | T | LP-2 | none | A failure is retried on the next review | 8.8.3 |
 | FUN-028 | The application shall delete every entry of the verdict memory when the engineer uses the clear memory control of the page. | T | LP-2 | none | The engineer can force a full re-evaluation | 8.8.3 |
 | FUN-029 | The application shall keep the verdict memory when the application is stopped and started again. | T | LP-2 | none | Iterations span several sessions | 8.8.3 |
+| FUN-058 | The application shall treat a verdict memory file that cannot be read, or whose content does not have the stored form, as an empty verdict memory, and shall replace it with the new entries at the next store. | T | LP-2 | none | A damaged file never stops a review; decided by the human partner | 8.8.3 |
 
 **Traceability (V1.1): customer requirements file**
 
@@ -266,7 +268,7 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
 |----|-------------|--------|-----------|-----------|---------------|--------|
-| CFG-001 | The verdict memory file and the file `.env.local` shall be excluded from version control. | I | LP-1 | none | Local data and secrets stay local | 8.8, 8.8.3 |
+| CFG-001 | The verdict memory file `data/verdict-memory.json` and the file `.env.local` shall be excluded from version control. | I | LP-1 | none | Local data and secrets stay local | 8.8, 8.8.3 |
 | CFG-002 | The file of the confirmed customer requirement lists shall be excluded from version control. | I | LP-1 | none | Customer data stays local | AD-4 7.4 |
 
 #### 7.2.5 Design requirements (DES)

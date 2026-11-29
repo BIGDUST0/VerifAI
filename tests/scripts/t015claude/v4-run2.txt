@@ -1,0 +1,66 @@
+
+> requirements-reviewer@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+(node:19296) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ tests/server/startup.test.ts (10 tests | 10 skipped) 12688ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/server/startup.test.ts > startup
+Error: Application exited before startup: 1
+
+> requirements-reviewer@0.1.0 start
+> next build && next start --hostname 127.0.0.1 --port 3000
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config took 47ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1622ms
+  Running TypeScript ...
+
+<--- Last few GCs --->
+
+[22716:0000021F23733000]     5856 ms: Scavenge (interleaved) 211.0 (276.1) -> 193.3 (302.6) MB, pooled: 0 MB, 108.53 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure; 
+[22716:0000021F23733000]     6277 ms: Scavenge (interleaved) 242.1 (306.9) -> 213.2 (326.9) MB, pooled: 0 MB, 32.08 / 0.00 ms  (average mu = 0.996, current mu = 0.996) allocation failure; 
+
+FATAL ERROR: NewSpace::EnsureCurrentCapacity Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 00007FF7F874C44F node::OnFatalError+1343
+ 2: 00007FF7F9396217 v8::Function::NewInstance+423
+ 3: 00007FF7F9196C07 v8::base::AddressSpaceReservation::AddressSpaceReservation+322071
+ 4: 00007FF7F91576A3 v8::base::AddressSpaceReservation::AddressSpaceReservation+62643
+ 5: 00007FF7F919900A v8::base::AddressSpaceReservation::AddressSpaceReservation+331290
+ 6: 00007FF7F9198636 v8::base::AddressSpaceReservation::AddressSpaceReservation+328774
+ 7: 00007FF7F91A9582 v8::internal::StrongRootAllocatorBase::deallocate_impl+15858
+ 8: 00007FF7F91A90AB v8::internal::StrongRootAllocatorBase::deallocate_impl+14619
+ 9: 00007FF7FA62F8ED v8::base::UnsignedDivisionByConstant<unsigned __int64>+2794685
+10: 00007FF7F91946D0 v8::base::AddressSpaceReservation::AddressSpaceReservation+312544
+11: 00007FF7F9218439 v8::Unlocker::~Unlocker+9273
+12: 00007FF7F8D8CDC8 v8::String::Utf8Value::~Utf8Value+143384
+13: 0000021F5BE375FA 
+Failed to type check.
+
+
+ ❯ tests/server/startup.test.ts:36:15
+     34|     while (Date.now() < deadline) {
+     35|       if (spawnError || server.exitCode !== null) {
+     36|         throw new Error(`Application exited before startup: ${spawnErr…
+       |               ^
+     37|       }
+     38|       try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  244 passed | 10 skipped (254)
+   Start at  21:21:14
+   Duration  28.26s (tests 75%, import 24%, transform 1%)
+

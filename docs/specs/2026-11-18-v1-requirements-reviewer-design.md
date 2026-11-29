@@ -305,6 +305,17 @@ Serve a dare lo stesso verdetto a un requisito che non è cambiato, e a non paga
   - un pulsante "Svuota memoria" nella pagina;
   - automatico, per le voci il cui modello, checklist o prompt non corrisponde più, perché la chiave cambia.
 - Nella pagina e nel foglio `Checks`, ogni requisito indica se il verdetto viene dalla memoria o da una nuova valutazione.
+- *Decisi da te il 2026-11-29, durante la scrittura del task della memoria:*
+  - **Cartella:** `data/` nella radice del repository; il file è `data/verdict-memory.json`, e `data/` è in `.gitignore` (CFG-001). La stessa cartella serve alla V1.1.
+  - **File illeggibile:** se il file non si legge, o il suo contenuto non ha la forma attesa, la memoria è vuota: tutti i requisiti vanno all'AI. Il primo salvataggio riscrive il file con i soli verdetti nuovi. Un file illeggibile non blocca mai la revisione.
+  - **Modello nella chiave:** quello che l'app chiede (`claude-opus-5-5`, o `fake-model` con l'AI simulata), non quello che ha risposto. Un verdetto del modello di fallback viene quindi riusato. Il modello che ha risposto è salvato con il verdetto, per il foglio `_meta` (FUN-024).
+- *Scelte di Claude, aggiunte il 2026-11-29 durante la scrittura dello stesso task. Non cambiano ciò che l'utente vede:*
+  - **Versione della checklist:** `CHECKLIST_VERSION`, un intero, oggi `1`, in `src/review/prompt.ts` accanto a `SYSTEM_PROMPT_VERSION`. Sale quando cambia la definizione di un controllo (A1–A8, S1, C1–C3).
+  - **Hash:** SHA-256 in esadecimale di `JSON.stringify([testo, metodi, versione checklist, modello, versione prompt])`. Il testo è quello del requisito dopo la validazione (spazi ai bordi già tolti). I metodi sono ordinati alfabeticamente: `T, A` e `A, T` danno la stessa chiave, perché dichiarano gli stessi metodi.
+  - **Modulo:** `src/review/verdict-memory.ts`, senza stato in memoria: ogni lettura rilegge il file, e ogni salvataggio lo rilegge, aggiunge le voci nuove e lo riscrive. Lettura e scrittura sono sincrone, quindi due salvataggi nello stesso processo non si mescolano. Si legge e si salva un gruppo di requisiti alla volta.
+  - **Forma del file:** un oggetto JSON; ogni chiave è un hash, ogni valore `{ model, review }`, dove `model` è il modello che ha risposto e `review` il risultato validato (§ 8.8.4, senza `index`). Basta una voce di forma diversa perché tutto il file sia illeggibile.
+  - **Scrittura sicura:** il file si scrive prima come `verdict-memory.json.tmp` e poi si rinomina. Chiudere l'app durante un salvataggio lascia il file vecchio o quello nuovo, mai uno a metà (§ 8.8.1).
+  - **Confine con il job:** saltare l'AI per i requisiti trovati in memoria e salvare ogni risultato valido ricevuto (FUN-026, FUN-027 nella loro parte "senza inviarlo", "ogni") si fa nel task del job (§ 8.8.1), che decide anche cosa fare se la scrittura del file fallisce: il modulo della memoria non intercetta quegli errori. Il pulsante "Svuota memoria" (FUN-028) nel task della pagina.
 
 ### 8.8.2 Isolamento
 

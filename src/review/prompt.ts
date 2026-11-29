@@ -1,6 +1,7 @@
 import type { ReviewItem } from "./reviewer";
 
 export const SYSTEM_PROMPT_VERSION = 1;
+export const CHECKLIST_VERSION = 1;
 
 export const SYSTEM_PROMPT: string = `You review technical requirements written in English. For each requirement you judge eight checks taken from ECSS-E-ST-10-06C (Technical requirements specification) and ECSS-E-ST-10-02C Rev.1 (Verification), and one project rule on spelling. Where the requirement falls short, you suggest an improved formulation and a verification method. A program reads your answer, so follow the output rules exactly.
 
