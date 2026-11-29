@@ -17,6 +17,8 @@
 | T-013 | [Add the `Traceability` column to the requirements template](T-013-traceability-column.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-001, FUN-002 (V04, V12), FUN-004, IF-003 | T-012 | APPROVED |
 | T-014 | [Review requirements with Claude, and select the simulated AI with `REVIEWER_FAKE_AI`](T-014-claude-reviewer.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | IF-001, IF-003, IF-005, DES-004, DES-006 | T-013 | APPROVED |
 | T-015 | [Store and recall AI verdicts in the verdict memory file](T-015-verdict-memory.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-026 (key and lookup), FUN-027 (what is stored), FUN-029, FUN-058, CFG-001 | T-014 | APPROVED |
+| T-016 | [Update the Software User Manual to Baseline T-015](T-016-sum-baseline-t015.md) | DOC | 2026-11-18-ecss-documentation-design.md | none | T-015 | APPROVED |
+| T-017 | [Present the project in a README](T-017-readme.md) | DOC | 2026-11-29-readme-design.md | none | T-016 | APPROVED |
 
 ## V1 plan
 
@@ -32,6 +34,7 @@ The next tasks of V1, in order. Each task file is written only after the task be
 | 4a | T-013: `Traceability` column in the template, ignored by the review (added 2026-11-25 with the V1.1 design: one template for every version) | DEV | FUN-001, FUN-002 (V04, V12), FUN-004, IF-003 |
 | 4b | T-014: Claude implementation of `reviewRequirements` and selection by `REVIEWER_FAKE_AI`. IF-006 (key from `.env.local`) is proven by the live test of order 10, which is the first to use the real key | DEV | IF-001, IF-003, IF-005, DES-004, DES-006 |
 | 5 | T-015: verdict memory file, key, store and recall. It is the 14th `DEV` task: documentation batch 2 follows its approval | DEV | FUN-026 (key and lookup), FUN-027 (what is stored), FUN-029, FUN-058, CFG-001 |
+| 5a | Documentation batch 2: DDF, DJF, TR updated by Claude on 2026-11-29 to Baseline T-015; SUM by T-016. Closed 2026-11-29 | DOC | — |
 | 6 | Review job: batching, progress, failure handling; skipping the AI for requirements found in the verdict memory, storing every valid result | DEV | FUN-018, IF-004, OPS-003, FUN-026 (without sending), FUN-027 (every result) |
 | 7 | Results page: table, clear memory control, missing key message | DEV | FUN-019, FUN-028, OPS-002, OPS-004 |
 | 8 | Export of the reviewed file | DEV | FUN-020 to FUN-025 |

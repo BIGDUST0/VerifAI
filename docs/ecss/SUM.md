@@ -5,9 +5,9 @@
 | Document | SUM |
 | DRD | ECSS-E-ST-40C Rev.1 (30 April 2025), Annex H |
 | Product | Requirements review application |
-| Issue / Revision | 1 / 0 |
-| Date | 2026-11-24 |
-| Baseline | T-007 |
+| Issue / Revision | 2 / 0 |
+| Date | 2026-11-29 |
+| Baseline | T-015 |
 | Owner | Codex |
 
 ## Change Log
@@ -16,6 +16,7 @@
 |--------------|------|----------|--------|
 | 0 / 0 | 2026-11-18 | none | Skeleton created from the DRD |
 | 1 / 0 | 2026-11-24 | T-007 | Documentation batch 1: what the user can see and do at T-007 |
+| 2 / 0 | 2026-11-29 | T-015 | Documentation batch 2: the template gains the `Traceability` column |
 
 ## How This Document Is Maintained
 
@@ -26,7 +27,7 @@
 
 ## 1 Introduction
 
-This manual explains how to install, start and use the Requirements Reviewer application at Baseline T-007. It covers local access and downloading the requirements template.
+This manual explains how to install, start and use the Requirements Reviewer application at Baseline T-015. It covers local access and downloading the requirements template.
 
 ## 2 Applicable and Reference Documents
 
@@ -34,7 +35,7 @@ This manual explains how to install, start and use the Requirements Reviewer app
 |----------|------|
 | ECSS-E-ST-40C Rev.1 (30 April 2025), Annex H | Defines the structure of this manual. |
 | [Technical Requirements Specification](TS.md) (`docs/ecss/TS.md`) | Describes the user need and product requirements. |
-| [Design Definition File](DDF.md) (`docs/ecss/DDF.md`) | Describes the application at Baseline T-007. |
+| [Design Definition File](DDF.md) (`docs/ecss/DDF.md`) | Describes the application at Baseline T-015. |
 
 ## 3 Terms, Definitions and Abbreviated Terms
 
@@ -43,6 +44,7 @@ This manual explains how to install, start and use the Requirements Reviewer app
 | Template | The Excel workbook that supplies the standard layout for requirements. |
 | Requirement | A statement of what a product or system must do or satisfy. |
 | Verification method | The means of checking whether a requirement is met. |
+| Traceability | The IDs of the customer requirements that the requirement derives from. |
 | Baseline | The approved development task that marks the version covered by this manual. |
 
 ## 4 Conventions
@@ -51,7 +53,7 @@ Commands, addresses, file names, worksheet names and cell references appear in m
 
 ## 5 Purpose of the Software
 
-Requirements Reviewer is intended to help engineers check whether technical requirements written in English are clear and verifiable, using ECSS guidance on writing and verifying requirements. At T-007, the application provides the standard workbook for recording those requirements.
+Requirements Reviewer is intended to help engineers check whether technical requirements written in English are clear and verifiable, using ECSS guidance on writing and verifying requirements. At T-015, the application provides the standard workbook for recording those requirements.
 
 Uploading a requirements file and reviewing it are not available at this Baseline.
 
@@ -61,7 +63,7 @@ The page displays the heading **Requirements Reviewer** and the link **Download 
 
 | Worksheet | Cells and values |
 |-----------|------------------|
-| `Requirements` | `A1` contains `ID`, `B1` contains `Requirement` and `C1` contains `Verification Method`. These are the only populated cells on the sheet. |
+| `Requirements` | `A1` contains `ID`, `B1` contains `Requirement`, `C1` contains `Verification Method` and `D1` contains `Traceability`. These are the only populated cells on the sheet. The optional `Traceability` column records the IDs of the customer requirements that the requirement derives from. |
 | `_meta` | `A1` contains `template_version` and `B1` contains the number `1`. |
 
 The workbook has no example rows or added formatting.
@@ -178,7 +180,7 @@ This tutorial walks through a first session, from installing the application to 
 ### 11.3 Using the software on a typical task
 
 1. On the **Requirements Reviewer** page, select **Download template**.
-2. Open `requirements-template-v1.xlsx` in a spreadsheet application. On the `Requirements` sheet, check that `A1`, `B1` and `C1` show `ID`, `Requirement` and `Verification Method`. On the `_meta` sheet, `A1` shows `template_version` and `B1` holds the number `1`.
+2. Open `requirements-template-v1.xlsx` in a spreadsheet application. On the `Requirements` sheet, check that `A1`, `B1`, `C1` and `D1` show `ID`, `Requirement`, `Verification Method` and `Traceability`, respectively. On the `_meta` sheet, `A1` shows `template_version` and `B1` holds the number `1`.
 3. Return to the terminal and press `Ctrl+C` to stop the application.
 
 ## 12 Analytical Index

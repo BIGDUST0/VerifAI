@@ -5,9 +5,9 @@
 | Document | TR |
 | DRD | ECSS-E-ST-10-02C Rev.1 (1 February 2018), Annex C |
 | Product | Requirements review application |
-| Issue / Revision | 1 / 0 |
-| Date | 2026-11-24 |
-| Baseline | T-007 |
+| Issue / Revision | 2 / 0 |
+| Date | 2026-11-29 |
+| Baseline | T-015 |
 | Owner | Claude |
 
 ## Change Log
@@ -16,6 +16,7 @@
 |--------------|------|----------|--------|
 | 0 / 0 | 2026-11-18 | none | Skeleton created from the DRD |
 | 1 / 0 | 2026-11-24 | T-007 | Batch 1, T-001 to T-007: sections 1, 4.1, 5.1, 6.1 |
+| 2 / 0 | 2026-11-29 | T-015 | Batch 2, T-009 to T-015: sections 4.2, 5.2, 6.2; section 1 and section 3 extended |
 
 ## How This Document Is Maintained
 
@@ -31,6 +32,9 @@ Open issues, assumptions and constraints:
 - All tests run on the development computer: Windows 11, Node.js 24.14.1, npm 11.11.0. Commands use `npm.cmd` and `npx.cmd` (DDF section 7.1).
 - `tests/server/startup.test.ts` starts the real application with `npm start` on `127.0.0.1:3000`. The port must be free before the suite runs; each review checks that it is free afterwards.
 - Batch 1 verifies library functions (validation, code checks, score) at unit level. Requirements that also need the upload route, the page, the AI service or the export are only partly verified; section 6.1 says which.
+- Batch 2 verifies the AI review library and the verdict memory at unit level, still without the review job, the page or the export; section 6.2 says which requirements stay open.
+- No test calls the real AI service (spec § 9, decided by the human partner). The Claude implementation is tested with a simulated request function and with a local `fetch` spy. The live test on reference requirements is planned at the end of V1.
+- The suite is required to pass when the computer runs no other heavy work (spec § 8.10). Under heavy CPU load, timing tests of the validation can fail; with little free memory, `next build` inside the startup test can run out of memory (section 5.2, PB-8 and PB-9).
 
 ## 2 Applicable and Reference Documents
 
@@ -57,6 +61,8 @@ Open issues, assumptions and constraints:
 | PASS / FAIL | The verification command gave / did not give its expected result |
 | Port probe | `node -e "require('net').connect(3000,'127.0.0.1').on('connect',()=>{console.log('busy');process.exit(1)}).on('error',()=>console.log('free'))"`, which prints `free` when nothing listens on `127.0.0.1:3000` |
 | Round | One review of a task. A task approved at its first review has one round |
+| Differential check | A comparison of the implementation with an independent prototype written by Claude before hand-off, on many generated inputs |
+| Mutation run | The task's tests run against copies of the module, each with one required behaviour removed; each copy must make at least one test fail |
 
 ## 4 Test Results
 
@@ -185,6 +191,143 @@ Run by Claude on 2026-11-24 at 20:51, PowerShell, at Baseline T-007.
 
 Batch 1 verifies, by test or inspection, the 18 requirements its tasks implement. 13 are closed; 5 are verified at unit level and stay open until the route, page, AI service or export that completes them is built (section 6.1). The 7 tasks took 13 review rounds: 7 approvals and 6 `CHANGES REQUIRED` rounds (1 for T-001, 5 for T-005). 2 tasks were BLOCKED once each before implementation (section 5.1).
 
+### 4.2 Batch 2: T-009 to T-015
+
+**Execution dates:** 2026-11-24 to 2026-11-29.
+
+**Test articles:** the application in the working tree at each review. The test specification and procedure of each task is its task file (AD-2). T-008, the documentation task that closed batch 1, is not part of this batch.
+
+#### 4.2.1 As-run results of the approving review of each task
+
+Runs by Claude, in the review that approved the task. The runs of earlier rounds are in the reviews and in section 5.2.
+
+**T-009, Give the slow-fixture validation tests a time limit that covers their fixture.** Review round 1 (task revision 3), 2026-11-24, PowerShell. V4, V5 and V6 ran one after the other, with no other heavy work on the computer.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `node tests/scripts/t009/limits.cjs` | 0 | the 8 lines of Table A, column After | PASS |
+| V3 | `git diff --numstat -- tests/template/validate.test.ts` | 0 | `3	3	tests/template/validate.test.ts` | PASS |
+| V4 | `npm.cmd test` | 0 | `Tests  149 passed (149)` | PASS |
+| V5 | `npm.cmd test` | 0 | `Tests  149 passed (149)` | PASS |
+| V6 | `npm.cmd test` | 0 | `Tests  149 passed (149)` | PASS |
+| V7 | port probe | 0 | `free` | PASS |
+
+**T-010, Validate the response of the AI service.** Review round 1, 2026-11-24, PowerShell.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | zod version in `package.json` | 0 | `4.6.7` | PASS |
+| V2 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V3 | `npx.cmd vitest run tests/review/response.test.ts` | 0 | `Tests  48 passed (48)` | PASS |
+| V4 | `npm.cmd test` | 0 | `Tests  197 passed (197)` | PASS |
+| V5 | port probe | 0 | `free` | PASS |
+
+Additional check: differential check against `tests/scripts/t010/proto.cjs` on 60 000 random responses, two seeds, reaching every outcome (valid, schema, rules 1–5): no difference (`tests/scripts/t010/diff.cjs`). The security review checked that the function never throws on any value `JSON.parse` can produce, including `__proto__` keys, 5000-level nesting and 50 MB strings (`tests/scripts/t010sec/`).
+
+**T-011, Simulate the AI review with recorded responses.** Review round 1, 2026-11-24, PowerShell.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/review/fake.test.ts` | 0 | `Tests  12 passed (12)` | PASS |
+| V3 | SDK and environment check on `src/review/fake.ts` | 0 | `false` | PASS |
+| V4 | `npm.cmd test` | 0 | `Tests  209 passed (209)` | PASS |
+| V5 | port probe | 0 | `free` | PASS |
+
+Additional check: differential check against `tests/scripts/t011/proto.cjs` on 40 000 random groups of 1–10 requirements, two seeds, including the texts `__proto__`, `constructor` and `toString`: no difference, after a defect of the prototype itself was fixed (`tests/scripts/t011/diff.cjs`).
+
+**T-012, Define the system prompt and the request message of the AI review.** Review round 1 (task revision 2), 2026-11-25, PowerShell.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/review/prompt.test.ts` | 0 | `Tests  5 passed (5)` | PASS |
+| V3 | file-read and SDK check on `src/review/prompt.ts` | 0 | `false` | PASS |
+| V4 | `npm.cmd test` | 0 | `Tests  214 passed (214)` | PASS |
+| V5 | port probe | 0 | `free` | PASS |
+
+Additional check: `SYSTEM_PROMPT`, transpiled, is identical to the text reviewed by the human partner, `tests/scripts/t012/system-prompt.txt` (7273 characters each).
+
+**T-013, Add the `Traceability` column to the requirements template.** Review round 1, 2026-11-25, shell not recorded in the review. Commands run one after the other on an otherwise idle computer.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/template` | 0 | `Test Files  2 passed (2)`, `Tests  69 passed (69)` | PASS |
+| V3 | `npm.cmd test` | 0 | `Test Files  8 passed (8)`, `Tests  221 passed (221)` | PASS |
+| V4 | definition check | 0 | `true true` | PASS |
+| V5 | port probe | 0 | `free` | PASS |
+
+**T-014, Review requirements with Claude, and select the simulated AI with `REVIEWER_FAKE_AI`.** Review round 4 (task revision 4), 2026-11-26, PowerShell.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | installed SDK version check | 0 | `1.8.0 1.8.0` | PASS |
+| V2 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V3 | `npx.cmd vitest run tests/review/review-requirements.test.ts` | 0 | `Tests  18 passed (18)` | PASS |
+| V4 | SDK import check under `src/` | 0 | `[src/review/review-requirements.ts]` | PASS |
+| V5 | `npm.cmd test` | 0 | `Tests  239 passed (239)` | PASS |
+| V6 | port probe | 0 | `free` | PASS |
+
+Additional checks: an offline run of SDK 1.8.0 with a fake key and a stubbed `fetch`, with `ANTHROPIC_CUSTOM_HEADERS` holding two spellings of `X-Api-Key` and `Authorization` and `ANTHROPIC_BASE_URL` holding another host. Revision 2 sent `authorization: Bearer other4` and `x-api-key: other2`; revision 4 sends `authorization: Bearer sk-test`, no `x-api-key`, to `https://api.anthropic.com` (`tests/scripts/t014r4/check-headers.mjs`). The security review repeated it with CRLF, padded names, comma-joined values and two retries: every attempt sent only the key.
+
+**T-015, Store and recall AI verdicts in the verdict memory file.** Review round 1, 2026-11-29, Git Bash.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| P6 | port probe, before V4 | 0 | `free` | PASS |
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/review/verdict-memory.test.ts tests/review/prompt.test.ts` | 0 | `Tests  20 passed (20)` | PASS |
+| V3 | `git check-ignore data/verdict-memory.json tests/tmp/x` | 0 | `data/verdict-memory.json`, `tests/tmp/x` | PASS |
+| V4 | `npm.cmd test` (third run) | 0 | `Test Files  10 passed (10)`, `Tests  254 passed (254)` | PASS |
+| V5 | data and fixture folder check | 0 | `false 0` | PASS |
+| V6 | port probe | 0 | `free` | PASS |
+
+The first two V4 runs failed in `tests/server/startup.test.ts` because `next build` ran out of memory (section 5.2, PB-9). Additional checks: a mutation run on 9 mutants of `src/review/verdict-memory.ts`, each caught by the expected test (`tests/scripts/t015claude/mutate.cjs`); the expected keys of AC2 and AC3 computed independently (`tests/scripts/t015claude/key.cjs`); `__proto__` and `constructor` keys at every level of the file rejected (`tests/scripts/t015cr/probe.test.mjs`).
+
+#### 4.2.2 Fresh run of the whole suite
+
+Run by Claude on 2026-11-29 at 21:30, Git Bash, at Baseline T-015, on a computer running no other test or build.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| 1 | port probe | 0 | `free` | PASS |
+| 2 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| 3 | `npx.cmd vitest run --reporter=default --reporter=json --outputFile.json=tests/scripts/t015claude/batch2-fresh.json` | 0 | `Test Files  10 passed (10)`, `Tests  254 passed (254)` | PASS |
+| 4 | port probe | 0 | `free` | PASS |
+| 5 | `git check-ignore .env.local data/verdict-memory.json` | 0 | `.env.local`, `data/verdict-memory.json` | PASS |
+
+| Test file | Tests | Passed |
+|-----------|-------|--------|
+| `tests/server/startup.test.ts` | 10 | 10 |
+| `tests/template/generate.test.ts` | 3 | 3 |
+| `tests/template/validate.test.ts` | 66 | 66 |
+| `tests/checks/code-checks.test.ts` | 57 | 57 |
+| `tests/checks/score.test.ts` | 20 | 20 |
+| `tests/review/response.test.ts` | 48 | 48 |
+| `tests/review/fake.test.ts` | 12 | 12 |
+| `tests/review/prompt.test.ts` | 5 | 5 |
+| `tests/review/review-requirements.test.ts` | 18 | 18 |
+| `tests/review/verdict-memory.test.ts` | 15 | 15 |
+| **Total** | **254** | **254** |
+
+#### 4.2.3 Analysis and assessment
+
+- Every verification command of every task gave its expected result in the approving review. The fresh run confirms all 254 tests at the Baseline: no test of batch 1 or batch 2 was broken by a later task.
+- The tests assert exact values. For each task Claude checked in review that each named test exists, asserts the values of the task, and failed before the change: from the red run in the report, reproduced by Claude, or, for T-015, proven by the mutation run.
+- Beyond the task's tests, the reviews add independent evidence: differential checks (T-010, T-011), a byte comparison of the system prompt (T-012), offline probes of the SDK's headers (T-014), a mutation run (T-015), and security probes of `__proto__` keys and oversized inputs (T-010, T-015).
+- PB-5 of batch 1 is closed by T-009. After T-009, every whole-suite run that Claude made in the approving reviews passed, except the first two V4 runs of T-015, which failed for a different cause: the memory of the computer, not the time limits (PB-9).
+- Every `npm.cmd test` run still prints Node's DEP0190 warning, caused by `spawn("npm.cmd", ["start"], { shell: true })` in the startup test. The arguments are fixed literals; the warning does not affect any result.
+
+#### 4.2.4 Synthesis
+
+Batch 2 verifies, by test or inspection, the 18 V1 requirements its tasks cite for the first time. It also extends the verification of FUN-001, FUN-002 and FUN-004 to the new column D.
+- 10 of the 18 are closed: IF-001, IF-002, IF-003, IF-005, DES-004, DES-005, DES-006, FUN-029, FUN-058, CFG-001.
+- 8 are verified at unit level and stay open until the review job, the page, the export or the live test completes them: FUN-009 to FUN-014, FUN-026, FUN-027 (section 6.2).
+
+The 7 tasks took 9 review rounds: 7 approvals and 2 `CHANGES REQUIRED` rounds, both for T-014. 4 task revisions were BLOCKED before implementation: two of T-009, one of T-012, one of T-014 (section 5.2).
+
 ## 5 Anomalies
 
 ### 5.1 Batch 1: T-001 to T-007
@@ -216,6 +359,36 @@ Batch 1 verifies, by test or inspection, the 18 requirements its tasks implement
 - T-005 round 3: the report did not record precondition P5. Claude ran it in review (`1`, PASS).
 - Batch 1 fresh run: the suite was run as `npx.cmd vitest run` with a JSON reporter added, to record the per-file counts. It runs the same tests as `npm.cmd test` (`vitest run`).
 
+### 5.2 Batch 2: T-009 to T-015
+
+**Nonconformances.**
+
+| ID | Task | Kind | Date | Description | Resolution |
+|----|------|------|------|-------------|------------|
+| NC-9 | T-009 | BLOCKED | 2026-11-24 | Revision 1 stopped at precondition P3, a suite run with 8 busy processes that expected exactly 2 timeouts. Codex's run had 4 timeouts (AC14, AC27, AC28, AC29) and 2 call limits exceeded (AC23, AC25, about 3 s against 1000 ms). Under that load the result is not reproducible. | Spec § 8.10 revised: the suite must pass when the computer runs no other heavy work. The load checks were removed (task revision 2). |
+| NC-10 | T-009 | BLOCKED | 2026-11-24 | Revision 2 stopped at P3, which accepted a timeout of AC27 or of AC28, but not both; Codex's run had both. | Task revision 3: P3 accepts one or both, since both are the defect the task fixes. Approved at the first review. |
+| NC-11 | T-012 | BLOCKED | 2026-11-25 | Revision 1 stopped before implementation: one line of spec § 8.8 still said the AI receives only ID, text and declared method, against § 8.4, IF-003 and the task, which send the C1–C3 results too. Claude had not updated the line when C1–C3 were added. | Spec line corrected, with a cross-reference for a second line that could be read the same way. The task changed only by its revision line (revision 2). Approved at the first review. |
+| NC-12 | T-014 | CHANGES REQUIRED, round 1 | 2026-11-25 | Security review: `new Anthropic()` with default options, as revision 1 of the task asked, uses `ANTHROPIC_AUTH_TOKEN`, identity tokens or local profiles when `ANTHROPIC_API_KEY` is missing, and a profile or `ANTHROPIC_BASE_URL` can change the host. | Task revision 2: `anthropicClientOptions` gives the client the key and the host explicitly, and the call fails before any client exists without a key. AC15–AC17 added. |
+| NC-13 | T-014 | CHANGES REQUIRED, round 2 | 2026-11-25 | Security review, first raised by Codex in the report: SDK 1.8.0 reads `ANTHROPIC_CUSTOM_HEADERS` and applies those headers after its own `Authorization: Bearer <key>`. Reproduced offline: a request left with the credential from that variable instead of the key. | Task revision 3: the credential in `defaultHeaders` (superseded by NC-14). |
+| NC-14 | T-014 | BLOCKED | 2026-11-26 | Revision 3 stopped before changing code: Codex showed that the SDK merges the environment headers and `defaultHeaders` into one object, where a second spelling of the same name stays after ours and wins. The fix proposed in round 2 rested on a wrong premise. | Spec § 8.8.6 and task revision 4: the credential headers are passed as per-request options, which the SDK applies last, removing every earlier value of the same name in any letter case. Checked offline by Claude before hand-off. AC18 replaced. Approved in round 4. |
+
+**Problems found that are not nonconformances of a task.**
+
+| ID | Found in | Description | Resolution |
+|----|----------|-------------|------------|
+| PB-6 | Batch 1, PB-5 | The unstable time limits of T-005 AC27 and AC28, and the AC23 failure of the T-008 review. | Closed by T-009: limits of 120 000 ms for AC27 and AC28, and 60 000 ms for AC21. The AC23 failure is explained by load: with every core busy, the measured calls of AC23 and AC25 took about 3 s (NC-9), so the 1000 ms limit fails by design under heavy load and is kept to detect regressions (spec § 8.10). |
+| PB-7 | T-010 review | No row of the task's tables uses a C2 `FAIL`, so a version that ignored C2 in rule 4 would pass the 48 tests. | No change: the code counts C2 (`src/review/response.ts:81`), and the differential check, which draws C2 at random, found no difference. A test row can be added when a task next changes `tests/review/response.test.ts`. |
+| PB-8 | T-013 report | Codex's first V3 run, at 100 % CPU load, failed three V12 timing tests (1316 ms and 1092 ms against 1000 ms, 704 ms against 500 ms). | Not a defect: Claude's run, on an idle computer, passed with the same code. Load sensitivity accepted by spec § 8.10. |
+| PB-9 | T-015 review | The first two V4 runs failed in `tests/server/startup.test.ts`: `next build` stopped during the type check with `FATAL ERROR: NewSpace::EnsureCurrentCapacity Allocation failed - JavaScript heap out of memory`, at about 327 MB of heap. The computer had 1 300 MB of free virtual memory out of 15 296 MB, with VS Code, two Claude sessions and Chrome open. | Not a defect of the product: the startup test alone passed (`Tests  10 passed (10)`), and the third run of the suite passed with no change. Open as a constraint of the environment (DDF section 7.1). |
+| PB-10 | T-015 review (`code-reviewer`) | On Windows, `renameSync` fails with `EPERM` when another program holds `data/verdict-memory.json` open: the old file stays whole, the new entries are lost, and a stale `.tmp` remains until the next save overwrites it. | Open for the review job task: the contract of T-015 leaves write errors uncaught, and spec § 8.8.3 gives this case to the job. |
+| PB-11 | T-010 review (`security-engineer`) | Risks for later tasks: values from the AI remain untrusted text; characters that XML does not allow must be removed in the export; an Excel cell holds at most 32 767 characters. | Recorded in spec § 8.11. The cell limit is to be decided with the human partner in the export task. |
+| PB-12 | T-014 round 2 | Headers from `ANTHROPIC_CUSTOM_HEADERS` other than the credential are still sent. | Accepted residual risk (spec § 8.8.6): they go only to `https://api.anthropic.com` and do not change the identity. |
+
+**Deviations from the test procedures.**
+- T-009: Codex ran V4–V6 as `npm.cmd test -- --reporter=default`, because the default output of Vitest in that shell does not print the duration lines the task asked to copy. The flag changes only the output. Claude's own V4–V6 used the command as written.
+- T-015: V4 passed at the third run, for the reason in PB-9.
+- Batch 2 fresh run: the suite was run as `npx.cmd vitest run` with a JSON reporter added, to record the per-file counts. It runs the same tests as `npm.cmd test` (`vitest run`).
+
 ## 6 Conclusions
 
 ### 6.1 Batch 1: T-001 to T-007
@@ -244,3 +417,36 @@ Batch 1 verifies, by test or inspection, the 18 requirements its tasks implement
 Open issues of the batch: the residual risks PB-3 and PB-4, accepted for V1; the unstable test PB-5, to be fixed by a task. No test failed in the fresh run at the Baseline.
 
 Cross-references to separate test analyses: the review scripts in `tests/scripts/` (T-005 rounds 3–6, T-006, T-007), cited in the reviews.
+
+### 6.2 Batch 2: T-009 to T-015
+
+Test ids are `file > describe > it`, or the acceptance criteria of the task named.
+
+| Requirement | Verified by | Result | Close-out |
+|-------------|-------------|--------|-----------|
+| FUN-001 | `tests/template/generate.test.ts`, T-013 AC1; `tests/server/startup.test.ts`, T-013 AC2 (column D in the template and in the download) | PASS | Closed |
+| FUN-002 | T-009 V2–V6 (time limits); `tests/template/validate.test.ts`, T-013 AC4, AC5, AC7–AC9 | PASS | Open: the upload route must prove that a rejected file never reaches the AI service |
+| FUN-004 | `tests/template/validate.test.ts`, T-013 AC5, AC6 | PASS | Closed |
+| FUN-009 to FUN-014 | `tests/review/response.test.ts`, T-010 AC1–AC5 (rules 1–5); `tests/review/fake.test.ts`, T-011 AC5, AC6; `tests/review/review-requirements.test.ts`, T-014 AC8 | PASS | Open: the live test must obtain the results from the service; the page and the export must present them (FUN-011 arrows, FUN-012 for RED and YELLOW only, FUN-013 prefixes) |
+| IF-001 | `tests/review/review-requirements.test.ts`, T-014 AC1 (exact request); T-014 V4 | PASS | Closed |
+| IF-002 | `tests/review/response.test.ts`, T-010 AC3 (Table C); `tests/review/review-requirements.test.ts`, T-014 AC6, AC7 | PASS | Closed |
+| IF-003 | `tests/review/prompt.test.ts`, T-012 AC3–AC5; `tests/template/validate.test.ts`, T-013 AC3; `tests/review/review-requirements.test.ts`, T-014 AC1 | PASS | Closed |
+| IF-005 | `tests/review/review-requirements.test.ts`, T-014 AC1, AC3 | PASS | Closed |
+| DES-004 | T-014 V4 (only `src/review/review-requirements.ts` mentions the SDK) | PASS | Closed |
+| DES-005 | `tests/review/prompt.test.ts`, T-012 AC1, AC2; T-012 V3 | PASS | Closed |
+| DES-006 | `tests/review/fake.test.ts`, T-011 AC1–AC12; `tests/review/review-requirements.test.ts`, T-014 AC12–AC14 | PASS | Closed |
+| FUN-026 | `tests/review/verdict-memory.test.ts`, T-015 AC2–AC8 | PASS | Open: the review job must send no requirement found in memory to the AI service |
+| FUN-027 | `tests/review/verdict-memory.test.ts`, T-015 AC6, AC9–AC11 | PASS | Open: the review job must store every valid result it receives |
+| FUN-029 | `tests/review/verdict-memory.test.ts`, T-015 AC1, AC12 | PASS | Closed |
+| FUN-058 | `tests/review/verdict-memory.test.ts`, T-015 AC13, AC14 | PASS | Closed |
+| CFG-001 | T-015 V3; fresh run command 5 (section 4.2.2) | PASS | Closed |
+| IF-006 (not cited by a task) | `tests/review/review-requirements.test.ts`, T-014 AC15–AC17 (key read and trimmed from the environment) | PASS | Open: the live test must prove the key is loaded from `.env.local` |
+
+Open issues of the batch:
+- PB-9, a constraint of the computer;
+- PB-10 and PB-11, inputs to the review job and export tasks;
+- the residual risks PB-3, PB-4 and PB-12, accepted for V1.
+
+No test failed in the fresh run at the Baseline.
+
+Cross-references to separate test analyses: the review scripts in `tests/scripts/` (`t010`, `t010sec`, `t011`, `t012`, `t014r4`, `t015claude`, `t015cr`), cited in the reviews.

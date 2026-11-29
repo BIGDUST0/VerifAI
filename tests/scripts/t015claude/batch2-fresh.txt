@@ -1,0 +1,39 @@
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ✓ tests/checks/code-checks.test.ts (57 tests) 167ms
+ ✓ tests/review/response.test.ts (48 tests) 81ms
+ ✓ tests/review/verdict-memory.test.ts (15 tests) 232ms
+ ✓ tests/checks/score.test.ts (20 tests) 36ms
+ ✓ tests/review/prompt.test.ts (5 tests) 24ms
+ ✓ tests/review/fake.test.ts (12 tests) 73ms
+ ✓ tests/review/review-requirements.test.ts (18 tests) 268ms
+(node:11016) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ tests/template/generate.test.ts (3 tests) 338ms
+ ✓ tests/server/startup.test.ts (10 tests) 31850ms
+   ✓ startup (10)
+     ✓ refuses connections on a non-loopback IPv4 address 2040ms
+     ✓ template download (2)
+       ✓ serves the template at /template 370ms
+ ✓ tests/template/validate.test.ts (66 tests) 33528ms
+   ✓ validateUpload (66)
+     ✓ reads a file with a value in row 1048576 within 2000 ms 372ms
+     ✓ reports V01 for a row numbered 40000000 within 500 ms 7365ms
+     ✓ checks 5000 rows sharing a 1000000-character ID within 1000 ms 1006ms
+     ✓ checks 5000 rows sharing a 1000000-character Verification Method within 1000 ms 701ms
+     ✓ checks 2500 rows sharing a two-run rich-text Requirement within 500 ms 11302ms
+     ✓ checks 2500 rows sharing a hyperlinked two-run rich-text Verification Method within 500 ms 7360ms
+     ✓ does not report V12 for exactly 10000000 characters 504ms
+     ✓ reports V12 for 10000001 characters 666ms
+     ✓ does not report V12 for exactly 10000000 characters with column D 651ms
+     ✓ reports V12 for 10000001 characters with column D 376ms
+     ✓ checks 5000 rows sharing a 1000000-character Traceability within 1000 ms 330ms
+     ✓ reports only V12 when earlier rows have errors 427ms
+
+ Test Files  10 passed (10)
+      Tests  254 passed (254)
+   Start at  21:30:30
+   Duration  37.79s (tests 81%, import 18%)
+
+JSON report written to D:/VSCode/Projects/AI Agents/tests/scripts/t015claude/batch2-fresh.json
