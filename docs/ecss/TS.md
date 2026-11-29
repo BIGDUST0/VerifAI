@@ -5,7 +5,7 @@
 | Document | TS |
 | DRD | ECSS-E-ST-10-06C (6 March 2009), Annex A |
 | Product | Requirements review application |
-| Issue / Revision | 2 / 2 |
+| Issue / Revision | 2 / 3 |
 | Date | 2026-11-29 |
 | Baseline | Versions: V1 (in development), V1.1 (designed) |
 | Owner | Claude |
@@ -26,6 +26,7 @@
 | 2 / 0 | 2026-11-25 | V1, V1.1 | Requirements of V1.1, traceability to the customer requirements, from `docs/specs/2026-11-25-v1.1-traceability-design.md`: FUN-030 to FUN-057, IF-007 to IF-010, OPS-005 to OPS-007, CFG-002, DES-010 to DES-018, Tables 7-4 and 7-5, LP-4, EN-5, AD-4; EN-4 extended |
 | 2 / 1 | 2026-11-29 | V1, V1.1 | FUN-026: the model in the key is the model the application requests. FUN-058 added: an unreadable verdict memory file is an empty memory. CFG-001: the verdict memory file is `data/verdict-memory.json` (decided by the human partner while writing the verdict memory task) |
 | 2 / 2 | 2026-11-29 | V1, V1.1 | FUN-059 added: a review continues when the verdict memory cannot be written. FUN-060 added: a notice before a review about the memory file open in another program (decided by the human partner while writing the review job task) |
+| 2 / 3 | 2026-11-29 | V1, V1.1 | FUN-003: the first 500 violations and their total number, IDs cut to 100 characters. OPS-002: without a key a file is still validated. FUN-061 added: one review at a time. FUN-062 added: the page shows the review in progress, or the last one, when it is loaded (decided by the human partner while writing the review routes task) |
 
 ## How This Document Is Maintained
 
@@ -141,7 +142,7 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 |----|-------------|--------|-----------|-----------|---------------|--------|
 | FUN-001 | The application shall provide for download an `.xlsx` template named `requirements-template-v1.xlsx` containing a sheet `Requirements` whose row 1 holds `ID`, `Requirement`, `Verification Method`, `Traceability` in columns A, B, C, D, and a sheet `_meta` holding `template_version` in cell A1 and `1` in cell B1. | T | LP-2 | none | One input format makes the reading reliable | 8.2 |
 | FUN-002 | The application shall reject an uploaded file that violates any rule of Table 7-1, without sending any of its content to the AI service. | T | LP-2 | none | An invalid file gives wrong results or wastes AI cost | 8.3 |
-| FUN-003 | The application shall list every violation of Table 7-1 found in a rejected file, each with the rule code and, where the rule concerns a cell, its row number and column name. | T | LP-2 | none | The engineer fixes every error in one pass | 8.3 |
+| FUN-003 | The application shall list the first 500 violations of Table 7-1 found in a rejected file, in the order the validation finds them, each with the rule code and, where the rule concerns a cell, its row number and column name, together with the total number of violations; an ID longer than 100 characters shall be shown as its first 100 characters followed by `…`. | T | LP-2 | none | The engineer fixes the errors in as few passes as possible, and a crafted file cannot produce an unbounded list; limits decided by the human partner | 8.3, 8.11 |
 | FUN-004 | The application shall ignore every row of sheet `Requirements` below row 1 whose cells in columns A, B, C, and D are all empty. | T | LP-2 | none | Empty rows at the end of a sheet are common | 8.3 |
 
 **Code checks**
@@ -177,6 +178,8 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
 |----|-------------|--------|-----------|-----------|---------------|--------|
 | FUN-018 | The application shall show, while a review runs, the number of requirements processed and the total number, refreshed at intervals of at most 2 s. | T | LP-2 | +0 s | A review of hundreds of requirements takes minutes | 8.1, 8.8.1 |
+| FUN-061 | The application shall refuse to start a review while another review is running. | T | LP-2 | none | Reloading the page and starting again never pays twice for the same requirements; decided by the human partner | 8.8.1 |
+| FUN-062 | The application shall show, when its page is loaded, the progress of the review that is running or, when none is running, the results of the last review that ended since the application started. | T | LP-2 | none | Reloading the page loses no review; decided by the human partner | 8.8.1 |
 | FUN-019 | The application shall show, when a review ends, a table with one row per requirement holding: ID, requirement text, score, status, failed check codes, findings, suggested requirement, declared verification method, suggested verification method, method rationale, verdict source. | T | LP-2 | none | The engineer reads the results in the page | 8.1 |
 | FUN-020 | The application shall provide for download, when a review ends, an `.xlsx` file named after the uploaded file with `-reviewed` inserted before the extension. | T | LP-2 | none | Results are kept outside the application | 8.7 |
 | FUN-021 | The application shall write in sheet `Requirements` of the reviewed file the uploaded columns followed by the columns `Score (%)`, `Status`, `Failed Checks`, `Findings`, `Suggested Requirement`, `Suggested Verification Method`, `Method Rationale`, in this order. | T | LP-2 | none | One file holds requirements and results | 8.7 |
@@ -260,7 +263,7 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
 |----|-------------|--------|-----------|-----------|---------------|--------|
 | OPS-001 | The application shall start with the single command `npm start` and serve its page at `http://127.0.0.1:3000`. | T | LP-2 | none | User need: launch and use | 8.1 |
-| OPS-002 | The application shall start without an AI service key, show in its page that the key is missing and how to set it, and refuse to start a review. | T | LP-1, LP-2 | none | A missing key is explained, not a crash | 8.8 |
+| OPS-002 | The application shall start without an AI service key, show in its page that the key is missing and how to set it, validate an uploaded file and list its violations, and refuse to start a review. | T | LP-1, LP-2 | none | A missing key is explained, not a crash; the validation does not need the AI service (decided by the human partner) | 8.8 |
 | OPS-003 | The application shall continue a review with the remaining requests when an AI service request fails after the SDK retries. | T | LP-2 | none | One failure does not lose the whole review | 8.8 |
 | OPS-004 | The application shall provide a clear memory control in its page. | T | LP-2 | none | Decided by the human partner | 8.8.3 |
 | OPS-005 | The application shall provide, during the extraction and the judgement of a traceability check, an `Interrompi` control that aborts the AI service request in progress and sends no further request. | T | LP-4 | none | The engineer bounds the cost | AD-4 7.9 |

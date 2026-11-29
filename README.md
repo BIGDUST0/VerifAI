@@ -1,4 +1,4 @@
-# Requirements Reviewer
+# VerifAI 
 
 *AI-assisted review of technical requirements against ECSS-E-ST-10-06C*
 

@@ -276,14 +276,14 @@ Per ogni `FAIL` l'AI scrive una frase che spiega cosa non va in quel requisito.
   - le chiamate fallite sono ripetute dall'SDK;
   - se un gruppo fallisce comunque, o la risposta non rispetta lo schema, quei requisiti sono marcati `NOT EVALUATED` con il motivo, i controlli del codice restano, e lo score non è calcolato;
   - gli altri gruppi proseguono.
-- La chiave API si legge da `ANTHROPIC_API_KEY`, nell'ambiente o in un file `.env.local`. Senza chiave l'app si avvia lo stesso, ma la pagina mostra cosa fare e non accetta revisioni.
+- La chiave API si legge da `ANTHROPIC_API_KEY`, nell'ambiente o in un file `.env.local`. Senza chiave l'app si avvia lo stesso, ma la pagina mostra cosa fare e non accetta revisioni. *Rivisto il 2026-11-29, deciso da te:* senza chiave il file si carica e si valida lo stesso, e gli errori si mostrano, perché la validazione non usa l'AI. Finché la chiave manca, la pagina mostra un avviso: la revisione non può partire, con le istruzioni per impostare la chiave (§ 8.8.1, OPS-002).
 - **Interfaccia unica:** il resto dell'app chiama una funzione `reviewRequirements(batch) → results`. La V1.2 sostituisce solo la sua implementazione.
 - **AI simulata nei test:** un'implementazione finta di quella funzione, che restituisce risposte registrate. Si attiva solo con la variabile d'ambiente `REVIEWER_FAKE_AI=1`, usata dai test. *Scelta di Claude.*
 
 ### 8.8.1 Avanzamento
 
 - Una revisione è un job in memoria del server. La pagina ne chiede lo stato ogni secondo e mostra l'avanzamento.
-- Ricaricare la pagina o chiudere l'app durante una revisione la fa perdere: va rilanciata. I verdetti già ottenuti restano nella memoria dei verdetti (8.8.3), quindi rilanciarla non li paga di nuovo.
+- Ricaricare la pagina o chiudere l'app durante una revisione la fa perdere: va rilanciata. I verdetti già ottenuti restano nella memoria dei verdetti (8.8.3), quindi rilanciarla non li paga di nuovo. *Rivisto il 2026-11-29, deciso da te:* ricaricare la pagina non la perde più (vedi sotto, "Una revisione alla volta"). Chiudere l'app sì.
 - *Scelta di Claude: lo stato del job non va su disco.*
 - *Decisi da te il 2026-11-29, durante la scrittura del task del job:*
   - **Conteggio dell'avanzamento:** il totale è il numero di requisiti del file. I requisiti trovati nella memoria dei verdetti contano come processati appena la revisione parte; poi il conteggio sale di un gruppo alla volta.
@@ -294,6 +294,30 @@ Per ogni `FAIL` l'AI scrive una frase che spiega cosa non va in quel requisito.
   - **Testi ripetuti.** Due requisiti con lo stesso testo e lo stesso metodo, non trovati in memoria, vanno entrambi all'AI. È raro (V07 vieta solo gli ID ripetuti), e evitarlo complicherebbe l'indicazione della fonte del verdetto.
   - **Modello richiesto.** Il job riceve il modello richiesto insieme alla funzione di revisione, perché è parte della chiave della memoria (§ 8.8.3). Chi avvia il job (la route) passa `claude-opus-5-5` con Claude e `fake-model` con l'AI simulata.
   - **Risultato di un requisito:** riga, ID, testo, metodi dichiarati; C1–C3 con i termini vietati trovati; la revisione dell'AI, o nessuna; la fonte (`memory` o `ai`); il modello che l'ha prodotta; il motivo del `NOT EVALUATED` (`schema`, `rule`, `error`, `refusal`); score e status (§ 8.5). Come mostrare il motivo si decide nel task della pagina.
+- *Decisi da te il 2026-11-29, durante la scrittura del task delle route:*
+  - **Una revisione alla volta, e la pagina si ricollega.** Mentre una revisione è in corso non se ne avvia un'altra (FUN-061). Ricaricando la pagina si vede di nuovo la revisione in corso, oppure i risultati dell'ultima finita da quando l'app è partita (FUN-062). Così ricaricare e rilanciare non paga mai due volte gli stessi requisiti.
+  - **Errori di un file rifiutato:** si restituiscono i primi 500, nell'ordine della validazione, più il numero totale. Un ID più lungo di 100 caratteri si mostra con i primi 100 seguiti da `…` (FUN-003, § 8.11). *Scelta di Claude:* i caratteri sono caratteri Unicode, come per V09, così il taglio non spezza mai un carattere. Il taglio vale sia per l'ID dell'errore sia per l'ID di cui è un duplicato (V07).
+  - **Senza chiave:** il file si valida e gli errori si mostrano. Un file valido non viene revisionato, e la pagina spiega perché (OPS-002, § 8.8). Il testo dell'avviso e delle istruzioni si decide con te nel task della pagina.
+- *Scelte di Claude, aggiunte il 2026-11-29 durante la scrittura dello stesso task. Non cambiano ciò che l'utente vede:*
+  - **Un solo indirizzo, `/reviews`.**
+    - `POST /reviews` carica il file e, se si può, avvia la revisione. Il corpo della richiesta è il file `.xlsx` così com'è, senza `multipart`. Le risposte sono JSON. I controlli si fanno in quest'ordine, e il primo che fallisce dà la risposta:
+      1. l'intestazione `Origin` deve essere esattamente `http://localhost:3000` o `http://127.0.0.1:3000` (§ 8.11). Se manca o è diversa la risposta è 403 `{ "result": "forbidden_origin" }`, e il corpo non si legge. I browser mandano sempre `Origin` con una `POST`, quindi la pagina non ne risente;
+      2. un corpo di più di 5 242 880 byte dà 422 con il solo errore V02, come la validazione. Se `Content-Length` supera il limite il corpo non si legge affatto. Altrimenti si legge a pezzi, e la lettura si ferma appena il totale supera il limite (§ 8.11);
+      3. `validateUpload`. Se lancia un'eccezione la risposta è 500 `{ "result": "internal_error" }`, senza messaggio né stack trace (§ 8.11);
+      4. un file non valido dà 422 `{ "result": "invalid", "errors": [...], "errorCount": n }`, con gli errori limitati e gli ID tagliati come deciso sopra;
+      5. senza chiave, e senza AI simulata, la risposta è 503 `{ "result": "missing_api_key", "total": n }`, dove `n` è il numero di requisiti validi;
+      6. una revisione in corso dà 409 `{ "result": "review_running" }`. Questo controllo è l'ultimo, subito prima dell'avvio e senza attese in mezzo: così due caricamenti contemporanei non possono avviare due revisioni;
+      7. altrimenti la revisione parte, e la risposta è 202 `{ "result": "started", "total": n }`.
+    - `GET /reviews` restituisce lo stato dell'ultima revisione, sempre con 200: `{ "state": "none" }` se non ne è partita nessuna, `{ "state": "running", "processed", "total" }`, `{ "state": "done", "processed", "total", "results" }` con un risultato per requisito (`RequirementResult` di `src/review/job.ts`), oppure `{ "state": "failed", "processed", "total" }`. Non controlla `Origin`: una lettura non avvia niente, e il browser non lascia leggere la risposta a un altro sito.
+  - **Registro.** Il server tiene in memoria una sola revisione, l'ultima. Una nuova revisione la sostituisce quando parte, e ogni caricamento rilegge l'ambiente.
+  - **Stato `failed`.** `runReview` non dovrebbe mai fallire, perché la funzione di revisione non lancia eccezioni e la memoria intercetta i propri errori. Se succede comunque, la revisione risulta `failed` e non blocca le successive. Senza questo stato, una revisione rimasta `running` impedirebbe ogni nuova revisione fino al riavvio (FUN-061). Come mostrarlo si decide nel task della pagina.
+  - **Scelta della funzione di revisione.** Con `REVIEWER_FAKE_AI=1` si usa l'AI simulata con il modello richiesto `fake-model`, anche senza chiave. Altrimenti, se `anthropicClientOptions` trova la chiave, si usa Claude con `claude-opus-5-5`. Altrimenti la chiave manca.
+  - **Moduli.** Un file di route di Next.js può esportare solo i metodi HTTP, e i test devono usare una cartella temporanea per la memoria e una funzione di revisione controllata. La logica sta quindi in `src/server/reviews.ts`:
+    - `reviewSetup(env)` sceglie la funzione di revisione;
+    - `createReviewHandlers({ getSetup, memoryPath })` restituisce `POST` e `GET` e tiene il registro.
+
+    La route `src/app/reviews/route.ts` li collega a `process.env` e a `data/verdict-memory.json`. `GET` e `POST` stanno nello stesso file di route, quindi condividono lo stesso registro.
+  - **Divisione dei task.** Il modulo è T-019. La route servita dall'app, provata con l'app avviata, è il task successivo.
 
 ### 8.8.3 Memoria dei verdetti
 
