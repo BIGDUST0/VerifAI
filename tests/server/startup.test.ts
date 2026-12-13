@@ -25,7 +25,11 @@ describe("startup", () => {
       });
     });
 
-    server = spawn("npm.cmd", ["start"], { shell: true, windowsHide: true });
+    server = spawn("npm.cmd", ["start"], {
+      shell: true,
+      windowsHide: true,
+      env: { ...process.env, ANTHROPIC_API_KEY: " ", REVIEWER_FAKE_AI: "0" },
+    });
     server.stdout?.on("data", (chunk) => { output += chunk.toString(); });
     server.stderr?.on("data", (chunk) => { output += chunk.toString(); });
     server.on("error", (error) => { spawnError = error; });
@@ -129,6 +133,7 @@ describe("startup", () => {
       { name: "rejects Host localhost without port", host: "localhost", path: "/" },
       { name: "rejects Host with a local prefix", host: "127.0.0.1:3000.evil.example", path: "/" },
       { name: "rejects Host evil.example:3000 on a path with no route", host: "evil.example:3000", path: "/does-not-exist" },
+      { name: "rejects Host evil.example:3000 on /reviews", host: "evil.example:3000", path: "/reviews" },
     ])("$name", async ({ host, path }) => {
       expect(server.exitCode).toBe(null);
       const response = await getWithHost(host, path);
@@ -164,5 +169,92 @@ describe("startup", () => {
       expect(response.status).toBe(200);
       expect(await response.text()).toContain('<a href="/template">Download template</a>');
     }, 6000);
+  });
+
+  describe("reviews route", () => {
+    const reviewsUrl = "http://127.0.0.1:3000/reviews";
+    const localOrigin = "http://localhost:3000";
+    let TWO: ArrayBuffer;
+
+    beforeAll(async () => {
+      const workbook = new ExcelJS.Workbook();
+      const requirements = workbook.addWorksheet("Requirements");
+      requirements.addRow(["ID", "Requirement", "Verification Method", "Traceability"]);
+      requirements.addRow(["REQ-1", "The system shall start within 5 s of power-on.", "T"]);
+      requirements.addRow(["REQ-2", "The system shall log every error.", "I"]);
+      workbook.addWorksheet("_meta").addRow(["template_version", 1]);
+      TWO = await workbook.xlsx.writeBuffer();
+    });
+
+    function postReviews(body: BodyInit, origin: string) {
+      return fetch(reviewsUrl, {
+        method: "POST",
+        headers: { Origin: origin },
+        body,
+        duplex: "half",
+        signal: AbortSignal.timeout(14000),
+      } as RequestInit);
+    }
+
+    function stream6MiB() {
+      let bytesEnqueued = 0;
+      return new ReadableStream<Uint8Array>({
+        pull(controller) {
+          if (bytesEnqueued === 6291456) {
+            controller.close();
+            return;
+          }
+          const chunk = new Uint8Array(65536);
+          controller.enqueue(chunk);
+          bytesEnqueued += chunk.byteLength;
+        },
+      });
+    }
+
+    it("reports no review", async () => {
+      expect(server.exitCode).toBe(null);
+      const response = await fetch(reviewsUrl, { signal: AbortSignal.timeout(5000) });
+      expect(response.status).toEqual(200);
+      expect(await response.json()).toEqual({ state: "none" });
+      expect(response.headers.get("access-control-allow-origin")).toEqual(null);
+    }, 6000);
+
+    it("validates an uploaded file", async () => {
+      expect(server.exitCode).toBe(null);
+      const response = await postReviews(new Uint8Array([1, 2, 3]), localOrigin);
+      expect(response.status).toEqual(422);
+      expect(await response.json()).toEqual({ result: "invalid", errors: [{ code: "V01" }], errorCount: 1 });
+    }, 6000);
+
+    it("does not start a review without a key", async () => {
+      expect(server.exitCode).toBe(null);
+      const response = await postReviews(TWO, localOrigin);
+      expect(response.status).toEqual(503);
+      expect(await response.json()).toEqual({ result: "missing_api_key", total: 2 });
+      const state = await fetch(reviewsUrl, { signal: AbortSignal.timeout(5000) });
+      expect(state.status).toEqual(200);
+      expect(await state.json()).toEqual({ state: "none" });
+    }, 6000);
+
+    it("rejects a foreign Origin", async () => {
+      expect(server.exitCode).toBe(null);
+      const response = await postReviews(TWO, "http://evil.example");
+      expect(response.status).toEqual(403);
+      expect(await response.json()).toEqual({ result: "forbidden_origin" });
+    }, 6000);
+
+    it("rejects a 6 MiB body with Content-Length", async () => {
+      expect(server.exitCode).toBe(null);
+      const response = await postReviews(new Uint8Array(6291456), localOrigin);
+      expect(response.status).toEqual(422);
+      expect(await response.json()).toEqual({ result: "invalid", errors: [{ code: "V02" }], errorCount: 1 });
+    }, 15000);
+
+    it("rejects a 6 MiB body without Content-Length", async () => {
+      expect(server.exitCode).toBe(null);
+      const response = await postReviews(stream6MiB(), localOrigin);
+      expect(response.status).toEqual(422);
+      expect(await response.json()).toEqual({ result: "invalid", errors: [{ code: "V02" }], errorCount: 1 });
+    }, 15000);
   });
 });

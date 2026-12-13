@@ -1,0 +1,59 @@
+﻿
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ❯ tests/server/reviews.test.ts (26 tests | 1 failed) 1098ms
+   ❯ review handlers (23)
+     × cuts IDs longer than 100 characters in the errors 52ms
+npx.cmd : 
+In riga:1 car:588
++ ...  $n; $out = npx.cmd vitest run --config tests/scripts/t019claude/mut/ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/server/reviews.test.ts > review handlers > cuts IDs longer than 100 characters in the errors
+AssertionError: expected { result: 'invalid', …(2) } to deeply equal { result: 'invalid', …(2) }
+
+- Expected
++ Received
+
+@@ -18,13 +18,13 @@
+        "row": 5,
+      },
+      {
+        "code": "V07",
+        "column": "ID",
+-       "duplicateOfId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀�
+�😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀…",
++       "duplicateOfId": 
+"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀…",
+        "duplicateOfRow": 6,
+-       "id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀
+😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀…",
++       "id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀…",
+        "row": 7,
+      },
+    ],
+    "result": "invalid",
+  }
+
+ ❯ expectResponse tests/server/reviews.test.ts:68:33
+     66| async function expectResponse(response: Response, status: number, body…
+     67|   expect(response.status).toEqual(status);
+     68|   expect(await response.json()).toEqual(body);
+       |                                 ^
+     69| }
+     70|
+ ❯ tests/server/reviews.test.ts:273:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  18:15:13
+   Duration  5.82s (import 70%, tests 21%, transform 9%)
+
+

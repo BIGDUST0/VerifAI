@@ -1,0 +1,51 @@
+﻿
+> requirements-reviewer@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+npm.cmd : (node:23408) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead 
+to security vulnerabilities, as the arguments are not escaped, only concatenated.
+In riga:1 car:309
++ ... dering = 'PlainText' } catch {} } }; $out = npm.cmd test 2>&1 | Out-S ...
++                                                 ~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:23408) [D...y concatenated.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ❯ tests/server/startup.test.ts (10 tests | 10 skipped) 6231ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/server/startup.test.ts > startup
+Error: Application exited before startup: 1
+
+> requirements-reviewer@0.1.0 start
+> next build && next start --hostname 127.0.0.1 --port 3000
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config took 45ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1360ms
+  Running TypeScript ...
+[low_level_alloc.cc : 554] RAW: Check new_pages != nullptr failed: VirtualAlloc failed
+
+ ❯ tests/server/startup.test.ts:36:15
+     34|     while (Date.now() < deadline) {
+     35|       if (spawnError || server.exitCode !== null) {
+     36|         throw new Error(`Application exited before startup: ${spawnErr…
+       |               ^
+     37|       }
+     38|       try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  281 passed | 10 skipped (291)
+   Start at  19:08:55
+   Duration  35.69s (tests 64%, import 34%, transform 1%, worker 1%)
+
+

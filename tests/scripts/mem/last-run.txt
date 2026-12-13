@@ -1,0 +1,15 @@
+
+> requirements-reviewer@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+(node:5732) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  12 passed (12)
+      Tests  291 passed (291)
+   Start at  21:42:44
+   Duration  94.76s (tests 64%, import 35%)
+

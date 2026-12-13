@@ -1,0 +1,10 @@
+﻿
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  18:15:35
+   Duration  5.60s (import 71%, tests 21%, transform 8%)
+
+

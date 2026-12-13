@@ -1,5 +1,6 @@
 node_modules/
 .next/
-.env.local
+# Secrets: ANTHROPIC_API_KEY and any other key live in .env files, never tracked
+.env*
 /data/
 /tests/tmp/

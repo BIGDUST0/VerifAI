@@ -1,0 +1,44 @@
+﻿
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ❯ tests/server/reviews.test.ts (26 tests | 1 failed) 1957ms
+   ❯ review handlers (23)
+     × starts only one review for two simultaneous uploads 110ms
+npx.cmd : 
+In riga:1 car:631
++ ... rt'; $out = npx.cmd vitest run --config tests/scripts/t019claude/mut/ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/server/reviews.test.ts > review handlers > starts only one review for two simultaneous uploads
+AssertionError: expected [ 202, 202 ] to deeply equal [ 202, 409 ]
+
+- Expected
++ Received
+
+  [
+    202,
+-   409,
++   202,
+  ]
+
+ ❯ tests/server/reviews.test.ts:365:43
+    363|     try {
+    364|       const [a, b] = await Promise.all([post(handlers, TWO), post(hand…
+    365|       expect([a.status, b.status].sort()).toEqual([202, 409]);
+       |                                           ^
+    366|       expect(calls.length).toEqual(1);
+    367|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  18:16:27
+   Duration  6.68s (import 65%, tests 31%, transform 3%)
+
+

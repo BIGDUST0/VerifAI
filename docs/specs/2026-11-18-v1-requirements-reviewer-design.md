@@ -36,7 +36,7 @@ L'ingegnere corregge l'Excel fuori dall'app e lo ricarica, finché tutti i requi
 ## 4 Non obiettivi
 
 - Modificare i requisiti dentro l'app: il ciclo di correzione è fuori dall'app.
-- Mappare le colonne di un Excel qualsiasi: si usa solo il template.
+- Mappare le colonne di un Excel qualsiasi: si usa solo il template. *Rivisto il 2026-12-13, deciso da te:* un convertitore trasforma il file dell'ingegnere nel formato del template, riconoscendo le colonne dai titoli di una lista fissa. Resta fuori la scelta manuale di una colonna con un titolo non riconosciuto. Vedi `docs/specs/2026-12-13-v1-page-and-converter-design.md`.
 - Requisiti in lingue diverse dall'inglese.
 - Più utenti, condivisione, account, sincronizzazione.
 - Modello AI locale: è la V1.2. *(Rinumerata il 2026-11-25: la V1.1 è la tracciabilità, `docs/specs/2026-11-25-v1.1-traceability-design.md`.)*
@@ -83,7 +83,7 @@ Sarebbe un fallimento anche se funzionasse:
 
 ### 7.3 Input
 
-Template unico (scelto da te) invece della mappatura delle colonne.
+Template unico (scelto da te) invece della mappatura delle colonne. *Rivisto il 2026-12-13, deciso da te:* il template resta l'unico formato che la revisione accetta; il convertitore della pagina produce un file in quel formato dal file dell'ingegnere (`docs/specs/2026-12-13-v1-page-and-converter-design.md`).
 
 ## 8 Come funziona
 
@@ -301,14 +301,19 @@ Per ogni `FAIL` l'AI scrive una frase che spiega cosa non va in quel requisito.
 - *Scelte di Claude, aggiunte il 2026-11-29 durante la scrittura dello stesso task. Non cambiano ciò che l'utente vede:*
   - **Un solo indirizzo, `/reviews`.**
     - `POST /reviews` carica il file e, se si può, avvia la revisione. Il corpo della richiesta è il file `.xlsx` così com'è, senza `multipart`. Le risposte sono JSON. I controlli si fanno in quest'ordine, e il primo che fallisce dà la risposta:
-      1. l'intestazione `Origin` deve essere esattamente `http://localhost:3000` o `http://127.0.0.1:3000` (§ 8.11). Se manca o è diversa la risposta è 403 `{ "result": "forbidden_origin" }`, e il corpo non si legge. I browser mandano sempre `Origin` con una `POST`, quindi la pagina non ne risente;
-      2. un corpo di più di 5 242 880 byte dà 422 con il solo errore V02, come la validazione. Se `Content-Length` supera il limite il corpo non si legge affatto. Altrimenti si legge a pezzi, e la lettura si ferma appena il totale supera il limite (§ 8.11);
+      1. l'intestazione `Origin` deve essere esattamente `http://localhost:3000` o `http://127.0.0.1:3000` (§ 8.11). Se manca o è diversa la risposta è 403 `{ "result": "forbidden_origin" }`, e l'handler non legge il corpo (Next.js però lo legge prima: vedi "Lettura del corpo da parte di Next.js" più sotto). I browser mandano sempre `Origin` con una `POST`, quindi la pagina non ne risente;
+      2. un corpo di più di 5 242 880 byte dà 422 con il solo errore V02, come la validazione. Se `Content-Length` supera il limite l'handler non legge affatto il corpo. Altrimenti lo legge a pezzi, e la lettura si ferma appena il totale supera il limite (§ 8.11);
       3. `validateUpload`. Se lancia un'eccezione la risposta è 500 `{ "result": "internal_error" }`, senza messaggio né stack trace (§ 8.11);
       4. un file non valido dà 422 `{ "result": "invalid", "errors": [...], "errorCount": n }`, con gli errori limitati e gli ID tagliati come deciso sopra;
       5. senza chiave, e senza AI simulata, la risposta è 503 `{ "result": "missing_api_key", "total": n }`, dove `n` è il numero di requisiti validi;
       6. una revisione in corso dà 409 `{ "result": "review_running" }`. Questo controllo è l'ultimo, subito prima dell'avvio e senza attese in mezzo: così due caricamenti contemporanei non possono avviare due revisioni;
       7. altrimenti la revisione parte, e la risposta è 202 `{ "result": "started", "total": n }`.
     - `GET /reviews` restituisce lo stato dell'ultima revisione, sempre con 200: `{ "state": "none" }` se non ne è partita nessuna, `{ "state": "running", "processed", "total" }`, `{ "state": "done", "processed", "total", "results" }` con un risultato per requisito (`RequirementResult` di `src/review/job.ts`), oppure `{ "state": "failed", "processed", "total" }`. Non controlla `Origin`: una lettura non avvia niente, e il browser non lascia leggere la risposta a un altro sito.
+  - **Lettura del corpo da parte di Next.js** *(deciso da te il 2026-12-01, dalla review di T-019: `docs/reviews/T-019-review.md`).* Siccome l'app ha un proxy (il controllo dell'`Host`, 8.8.2), Next.js 16 legge per intero il corpo di ogni `POST` prima di chiamare l'handler. Ne tiene in memoria al massimo 10 MB (10 485 760 byte, il valore predefinito) e scarta il resto. Si accetta così:
+    - l'utente vede lo stesso comportamento: un file oltre 5 MB riceve V02 anche quando arriva tagliato a 10 MB, con o senza `Content-Length`;
+    - un sito estraneo non avvia comunque nessuna chiamata AI, perché l'`Origin` si controlla prima di ogni altra cosa. Può solo far leggere al server un caricamento, tenendone al massimo 10 MB in memoria per richiesta: un rischio locale e limitato;
+    - il limite di Next.js non si cambia. Abbassarlo a 5 MB farebbe arrivare tagliato un file troppo grande senza `Content-Length`, che riceverebbe V01 invece di V02. Togliere `/reviews` dal proxy obbligherebbe a ripetere il controllo dell'`Host` negli handler;
+    - il task della route lo prova con l'app avviata: un corpo di 6 MB con e senza `Content-Length` dà V02, un `Origin` estraneo dà 403, una `GET /reviews` con un `Host` estraneo dà 403. La route non aggiunge intestazioni CORS.
   - **Registro.** Il server tiene in memoria una sola revisione, l'ultima. Una nuova revisione la sostituisce quando parte, e ogni caricamento rilegge l'ambiente.
   - **Stato `failed`.** `runReview` non dovrebbe mai fallire, perché la funzione di revisione non lancia eccezioni e la memoria intercetta i propri errori. Se succede comunque, la revisione risulta `failed` e non blocca le successive. Senza questo stato, una revisione rimasta `running` impedirebbe ogni nuova revisione fino al riavvio (FUN-061). Come mostrarlo si decide nel task della pagina.
   - **Scelta della funzione di revisione.** Con `REVIEWER_FAKE_AI=1` si usa l'AI simulata con il modello richiesto `fake-model`, anche senza chiave. Altrimenti, se `anthropicClientOptions` trova la chiave, si usa Claude con `claude-opus-5-5`. Altrimenti la chiave manca.
@@ -318,6 +323,10 @@ Per ogni `FAIL` l'AI scrive una frase che spiega cosa non va in quel requisito.
 
     La route `src/app/reviews/route.ts` li collega a `process.env` e a `data/verdict-memory.json`. `GET` e `POST` stanno nello stesso file di route, quindi condividono lo stesso registro.
   - **Divisione dei task.** Il modulo è T-019. La route servita dall'app, provata con l'app avviata, è il task successivo.
+  - **Test della route** *(scelta di Claude, 2026-12-01, scrivendo il task della route. Non cambia ciò che l'utente vede).*
+    - L'app del test (`tests/server/startup.test.ts`) parte con `ANTHROPIC_API_KEY` uguale a uno spazio e `REVIEWER_FAKE_AI=0` nell'ambiente. Next.js non sostituisce una variabile già presente con il valore di `.env.local`, quindi l'app gira senza chiave anche se l'utente ha un `.env.local`. Così un file valido riceve 503 `missing_api_key`: questo prova il collegamento con la validazione e con `process.env`, e nessuna revisione parte. Nessun test chiama l'AI, e nessuno scrive in `data/`.
+    - Due cose non si provano con l'app avviata in questo task: che `GET` e `POST` condividano il registro tra una richiesta e l'altra (FUN-062), e che una sola revisione parta alla volta (FUN-061). Per provarle bisogna avviare una revisione, che scrive in `data/verdict-memory.json`. Le prova il test end-to-end con l'AI simulata, che deciderà come tenere separata la memoria vera dell'utente. Nel modulo sono già provate da T-019.
+    - Next.js 16 non prerenderizza una `GET` di route: `/template` non è nel `prerender-manifest.json`. Il task lo verifica anche per `/reviews`, perché una `GET` prerenderizzata risponderebbe sempre `{ "state": "none" }`.
 
 ### 8.8.3 Memoria dei verdetti
 
@@ -491,7 +500,7 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
   - *Aggiunto dopo il quarto giro di review di T-005.* Lo stesso vale per un testo formattato (rich text), anche dentro un collegamento: il suo testo si ricava una volta sola per ogni testo formattato distinto, senza ricostruirlo a ogni riga.
 - **Elenco degli errori (route):** la route limita il numero di errori e la lunghezza di ogni ID prima di serializzare il risultato. Un ID può essere lungo quanto il file, e l'elenco può contenere migliaia di errori.
 - **Caricamento (route):**
-  - il limite di 5 MB vale prima di leggere tutto il corpo della richiesta;
+  - il limite di 5 MB vale prima che l'handler legga tutto il corpo della richiesta. *Corretto il 2026-12-01:* Next.js legge comunque il corpo prima dell'handler, tenendone al massimo 10 MB (§ 8.8.1, "Lettura del corpo da parte di Next.js");
   - un errore imprevisto della validazione dà un messaggio generico, mai uno stack trace;
   - la route rifiuta le richieste il cui `Origin` non è `http://localhost:3000` o `http://127.0.0.1:3000`. Il controllo dell'`Host` (8.8.2) non ferma un sito web che invia un modulo al server locale, e quel modulo farebbe partire chiamate AI a pagamento.
 - **Export:** si costruisce una cartella di lavoro nuova, con soli valori di testo. Formule, collegamenti e nomi definiti del file caricato non vengono mai copiati.

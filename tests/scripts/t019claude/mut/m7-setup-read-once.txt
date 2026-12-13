@@ -1,0 +1,42 @@
+﻿
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ❯ tests/server/reviews.test.ts (26 tests | 1 failed) 1501ms
+   ❯ review handlers (23)
+     × reads the setup at every upload 37ms
+npx.cmd : 
+In riga:1 car:588
++ ...  $n; $out = npx.cmd vitest run --config tests/scripts/t019claude/mut/ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/server/reviews.test.ts > review handlers > reads the setup at every upload
+AssertionError: expected 503 to deeply equal 202
+
+- Expected
++ Received
+
+- 202
++ 503
+
+ ❯ expectResponse tests/server/reviews.test.ts:67:27
+     65|
+     66| async function expectResponse(response: Response, status: number, body…
+     67|   expect(response.status).toEqual(status);
+       |                           ^
+     68|   expect(await response.json()).toEqual(body);
+     69| }
+ ❯ tests/server/reviews.test.ts:305:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  18:15:23
+   Duration  6.58s (import 67%, tests 25%, transform 7%)
+
+

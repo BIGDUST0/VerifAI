@@ -1,0 +1,22 @@
+﻿
+> requirements-reviewer@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+npm.cmd : (node:19888) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead 
+to security vulnerabilities, as the arguments are not escaped, only concatenated.
+In riga:1 car:587
++ ... tputRendering = 'PlainText' } catch {} } }; npm.cmd test 2>&1 | Out-F ...
++                                                 ~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:19888) [D...y concatenated.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  12 passed (12)
+      Tests  298 passed (298)
+   Start at  22:55:44
+   Duration  48.90s (tests 73%, import 26%, worker 1%)
+

@@ -1,0 +1,38 @@
+﻿
+ RUN  v5.1.1 D:/VSCode/Projects/AI Agents
+
+ ❯ tests/server/reviews.test.ts (26 tests | 1 failed) 1115ms
+   ❯ review handlers (23)
+     × answers a validation exception with a generic error 9ms
+npx.cmd : 
+In riga:1 car:588
++ ...  $n; $out = npx.cmd vitest run --config tests/scripts/t019claude/mut/ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/server/reviews.test.ts > review handlers > answers a validation exception with a generic error
+AssertionError: expected '{"result":"internal_error","message":…' to deeply equal '{"result":"internal_error"}'
+
+Expected: "{"result":"internal_error"}"
+Received: "{"result":"internal_error","message":"Error: failure at C:\\secret\\path"}"
+
+ ❯ tests/server/reviews.test.ts:249:35
+    247|     const response = await post(handlersWith(setup), TWO);
+    248|     expect(response.status).toEqual(500);
+    249|     expect(await response.text()).toEqual('{"result":"internal_error"}…
+       |                                   ^
+    250|     expect(calls).toEqual([]);
+    251|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  18:14:14
+   Duration  5.53s (import 70%, tests 22%, transform 8%)
+
+

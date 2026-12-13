@@ -5,8 +5,8 @@
 | Document | TS |
 | DRD | ECSS-E-ST-10-06C (6 March 2009), Annex A |
 | Product | Requirements review application |
-| Issue / Revision | 2 / 3 |
-| Date | 2026-11-29 |
+| Issue / Revision | 2 / 4 |
+| Date | 2026-12-13 |
 | Baseline | Versions: V1 (in development), V1.1 (designed) |
 | Owner | Claude |
 
@@ -27,6 +27,7 @@
 | 2 / 1 | 2026-11-29 | V1, V1.1 | FUN-026: the model in the key is the model the application requests. FUN-058 added: an unreadable verdict memory file is an empty memory. CFG-001: the verdict memory file is `data/verdict-memory.json` (decided by the human partner while writing the verdict memory task) |
 | 2 / 2 | 2026-11-29 | V1, V1.1 | FUN-059 added: a review continues when the verdict memory cannot be written. FUN-060 added: a notice before a review about the memory file open in another program (decided by the human partner while writing the review job task) |
 | 2 / 3 | 2026-11-29 | V1, V1.1 | FUN-003: the first 500 violations and their total number, IDs cut to 100 characters. OPS-002: without a key a file is still validated. FUN-061 added: one review at a time. FUN-062 added: the page shows the review in progress, or the last one, when it is loaded (decided by the human partner while writing the review routes task) |
+| 2 / 4 | 2026-12-13 | V1, V1.1 | Page and converter, from AD-5 (decided by the human partner): FUN-063 to FUN-068 added (conversion of the engineer's own file, Tables 7-6 to 7-8), FUN-069 added (differences highlighted in the suggested requirement), FUN-070 added (clear memory failure); FUN-019: a compact table, details opened from a row; OPS-004: confirmation, and the control disabled during a review; DES-002: the conversion reads the template definition too; AD-5, § 1, § 4, LP-2 updated |
 
 ## How This Document Is Maintained
 
@@ -37,10 +38,10 @@
 ## 1 Introduction
 
 This specification states the technical requirements of V1 and V1.1 of the requirements review application.
-- **V1** reads a set of technical requirements from an Excel file, evaluates each requirement against the rules of ECSS-E-ST-10-06C clause 8 and the verification methods of ECSS-E-ST-10-02C, and returns a score, a status, an improved formulation, and a verification method suggestion.
+- **V1** reads a set of technical requirements from an Excel file, evaluates each requirement against the rules of ECSS-E-ST-10-06C clause 8 and the verification methods of ECSS-E-ST-10-02C, and returns a score, a status, an improved formulation, and a verification method suggestion. It also converts the engineer's own requirements file into the format of its template.
 - **V1.1** checks the traceability of the same requirements to the customer requirements they derive from, read from a customer PDF or Excel file, and reports which customer requirements are not covered.
 
-It was prepared at the start of V1 development, and extended with V1.1 when V1.1 was designed, to give each development task a requirement to implement and each test a requirement to verify. A requirement whose Source starts with `AD-4` belongs to V1.1; every other requirement belongs to V1.
+It was prepared at the start of V1 development, and extended with V1.1 when V1.1 was designed, to give each development task a requirement to implement and each test a requirement to verify. A requirement whose Source starts with `AD-4` belongs to V1.1; every other requirement belongs to V1. A Source starting with `AD-5` is a section of the V1 page and converter design.
 
 ## 2 Applicable and Reference Documents
 
@@ -52,6 +53,7 @@ It was prepared at the start of V1 development, and extended with V1.1 when V1.1
 | AD-2 | ECSS-E-ST-10-02C Rev.1, Verification, 1 February 2018 |
 | AD-3 | `docs/specs/2026-11-18-v1-requirements-reviewer-design.md`, V1 design, approved 2026-11-18 |
 | AD-4 | `docs/specs/2026-11-25-v1.1-traceability-design.md`, V1.1 design, approved 2026-11-25 |
+| AD-5 | `docs/specs/2026-12-13-v1-page-and-converter-design.md`, V1 page and converter design, approved 2026-12-13, with its interface specification `docs/specs/2026-12-13-v1-page-interface-design.md` |
 
 ### 2.2 Reference documents
 
@@ -74,13 +76,13 @@ Engineers write technical requirements that are later used to design, build and 
 
 A web application that runs on the engineer's computer and is used through a browser on the same computer.
 
-- The engineer downloads an Excel template, fills it in, and uploads it.
+- The engineer downloads an Excel template and fills it in, or converts their own requirements file into the template format, recognising its columns by their titles; then uploads it.
 - The application validates the file, then evaluates each requirement with two kinds of checks:
   - checks performed by the application's own code, which always give the same result for the same text;
   - checks judged by an external AI service (Anthropic Claude API), which also writes the findings and the suggestions.
 - The score and the status are computed by the application's code from the check results, never by the AI service.
 - AI results for a requirement whose text and verification method have not changed are reused from a local verdict memory.
-- The results are shown in the page and exported as an annotated Excel file.
+- The results are shown in the page as a compact overview and exported as an annotated Excel file, where the engineer works on them.
 - **Traceability (V1.1):** the engineer uploads the same requirements file and the customer requirements file.
   - The application extracts the text of the customer file. After the engineer agrees to send it, the AI service organises it into customer requirements. The application's code verifies each one against the document, and the engineer confirms the list.
   - The application's code checks that every cited customer requirement exists. The AI service then judges each link, and judges whether the requirements that derive from each customer requirement cover all it asks.
@@ -92,7 +94,7 @@ A web application that runs on the engineer's computer and is used through a bro
 |----|-----------|-------------|
 | LP-1 | Installation | The engineer installs the application's dependencies and configures the AI service key. |
 | LP-4 | Traceability session (V1.1) | The engineer starts the application, uploads the requirements file and the customer requirements file, agrees to send the customer file, confirms the extracted customer requirements, reads the coverage, downloads the traceability file. Repeated until every customer requirement is COVERED. |
-| LP-2 | Review session | The engineer starts the application, downloads the template, uploads requirements, reads the results, downloads the annotated file. Repeated until every requirement is GREEN. |
+| LP-2 | Review session | The engineer starts the application, downloads the template or converts their own file, uploads requirements, reads the results, downloads the annotated file. Repeated until every requirement is GREEN. |
 | LP-3 | Maintenance | A developer changes the template definition, the checklist, the thresholds, or the AI service implementation. |
 
 ## 6 Environment and Constraints Description
@@ -145,6 +147,17 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 | FUN-003 | The application shall list the first 500 violations of Table 7-1 found in a rejected file, in the order the validation finds them, each with the rule code and, where the rule concerns a cell, its row number and column name, together with the total number of violations; an ID longer than 100 characters shall be shown as its first 100 characters followed by `…`. | T | LP-2 | none | The engineer fixes the errors in as few passes as possible, and a crafted file cannot produce an unbounded list; limits decided by the human partner | 8.3, 8.11 |
 | FUN-004 | The application shall ignore every row of sheet `Requirements` below row 1 whose cells in columns A, B, C, and D are all empty. | T | LP-2 | none | Empty rows at the end of a sheet are common | 8.3 |
 
+**Conversion of the engineer's own file**
+
+| ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
+|----|-------------|--------|-----------|-----------|---------------|--------|
+| FUN-063 | The application shall convert an uploaded `.xlsx` file into a file with the sheets, the row 1 and the `_meta` content of FUN-001, taking each column of the template from the column of the first visible sheet whose title in row 1 matches a title of Table 7-6 for it, compared without regard to letter case and to leading and trailing spaces, with consecutive spaces counted as one; a template column with no matching column stays empty. | T | LP-2 | none | The engineer does not copy their requirements into the template by hand; decided by the human partner | AD-5 8.2.2, 8.2.3 |
+| FUN-064 | The application shall copy into the converted file, in their order, every row below row 1 of the first visible sheet in which at least one of the matched columns holds a value, and no other column, each value written as a text value. | T | LP-2 | none | No requirement is lost; a value never runs as a formula | AD-5 8.2.2, 8.2.6 |
+| FUN-065 | The application shall write in each `Verification Method` cell of the converted file the elements of the source cell, split at commas, semicolons, slashes and line breaks, each as the letter Table 7-7 gives for it or, when Table 7-7 does not list it, as written, in their order, without empty elements or repeated letters, separated by `, `. | T | LP-2 | none | Method names in English or Italian are accepted by the validation; decided by the human partner | AD-5 8.2.5 |
+| FUN-066 | The application shall refuse to convert a file that meets a condition of Table 7-8, and report each such condition with the data Table 7-8 lists for it. | T | LP-2 | none | A column is never chosen by guess, and nothing is lost silently; decided by the human partner | AD-5 8.2.4 |
+| FUN-067 | The application shall show in its page, before a file is converted, that the file is expected as `.xlsx` with the table in its first visible sheet and the column titles in row 1, and the titles of Table 7-6. | T | LP-2 | none | The engineer prepares the file before converting it; decided by the human partner | AD-5 8.1.1 |
+| FUN-068 | The application shall provide the converted file for download named after the uploaded file with `-converted` inserted before the extension. | T | LP-2 | none | The engineer recognises the converted file | AD-5 8.1.1 |
+
 **Code checks**
 
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
@@ -180,7 +193,8 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 | FUN-018 | The application shall show, while a review runs, the number of requirements processed and the total number, refreshed at intervals of at most 2 s. | T | LP-2 | +0 s | A review of hundreds of requirements takes minutes | 8.1, 8.8.1 |
 | FUN-061 | The application shall refuse to start a review while another review is running. | T | LP-2 | none | Reloading the page and starting again never pays twice for the same requirements; decided by the human partner | 8.8.1 |
 | FUN-062 | The application shall show, when its page is loaded, the progress of the review that is running or, when none is running, the results of the last review that ended since the application started. | T | LP-2 | none | Reloading the page loses no review; decided by the human partner | 8.8.1 |
-| FUN-019 | The application shall show, when a review ends, a table with one row per requirement holding: ID, requirement text, score, status, failed check codes, findings, suggested requirement, declared verification method, suggested verification method, method rationale, verdict source. | T | LP-2 | none | The engineer reads the results in the page | 8.1 |
+| FUN-019 | The application shall show, when a review ends, a table with one row per requirement holding its ID, status, score, failed check codes and verdict source, from which each row opens the requirement text, the findings, the suggested requirement, the declared verification method, the suggested verification method, the method rationale and, for a NOT EVALUATED requirement, its reason. | T | LP-2 | none | The page is an overview: the engineer works on the results in the reviewed file; decided by the human partner | 8.1, AD-5 8.1.3 |
+| FUN-069 | The application shall highlight, in each suggested requirement text shown in its page, the words that are not part of the longest common subsequence of words between that text and the requirement text. | T | LP-2 | none | The engineer sees at once what the suggestion changes; decided by the human partner | AD-5 8.1.3 |
 | FUN-020 | The application shall provide for download, when a review ends, an `.xlsx` file named after the uploaded file with `-reviewed` inserted before the extension. | T | LP-2 | none | Results are kept outside the application | 8.7 |
 | FUN-021 | The application shall write in sheet `Requirements` of the reviewed file the uploaded columns followed by the columns `Score (%)`, `Status`, `Failed Checks`, `Findings`, `Suggested Requirement`, `Suggested Verification Method`, `Method Rationale`, in this order. | T | LP-2 | none | One file holds requirements and results | 8.7 |
 | FUN-022 | The application shall fill the `Status` cell of the reviewed file with colour `FFC7CE` for RED, `FFEB9C` for YELLOW, `C6EFCE` for GREEN, and `D9D9D9` for NOT EVALUATED. | T | LP-2 | none | The colour code of the user need | 8.7 |
@@ -195,6 +209,7 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 | FUN-026 | The application shall reuse, for a requirement, the stored AI result whose key matches its requirement text, declared verification method, checklist version, AI model requested by the application, and system prompt version, without sending that requirement to the AI service. | T | LP-2 | none | Unchanged requirements keep their verdict and cost nothing; decided by the human partner | 8.8.3 |
 | FUN-027 | The application shall store in the verdict memory every valid AI result it receives, and no other result. | T | LP-2 | none | A failure is retried on the next review | 8.8.3 |
 | FUN-028 | The application shall delete every entry of the verdict memory when the engineer uses the clear memory control of the page. | T | LP-2 | none | The engineer can force a full re-evaluation | 8.8.3 |
+| FUN-070 | The application shall show, when the verdict memory file cannot be deleted, a message advising to close `data/verdict-memory.json` in any other program and try again. | T | LP-2 | none | On Windows a file open in Excel cannot be deleted | AD-5 8.3 |
 | FUN-029 | The application shall keep the verdict memory when the application is stopped and started again. | T | LP-2 | none | Iterations span several sessions | 8.8.3 |
 | FUN-058 | The application shall treat a verdict memory file that cannot be read, or whose content does not have the stored form, as an empty verdict memory, and shall replace it with the new entries at the next store. | T | LP-2 | none | A damaged file never stops a review; decided by the human partner | 8.8.3 |
 | FUN-059 | The application shall continue a review, and report the results of every requirement, when it cannot write the verdict memory file. | T | LP-2 | none | A locked file never stops a review; decided by the human partner | 8.8.1 |
@@ -265,7 +280,7 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 | OPS-001 | The application shall start with the single command `npm start` and serve its page at `http://127.0.0.1:3000`. | T | LP-2 | none | User need: launch and use | 8.1 |
 | OPS-002 | The application shall start without an AI service key, show in its page that the key is missing and how to set it, validate an uploaded file and list its violations, and refuse to start a review. | T | LP-1, LP-2 | none | A missing key is explained, not a crash; the validation does not need the AI service (decided by the human partner) | 8.8 |
 | OPS-003 | The application shall continue a review with the remaining requests when an AI service request fails after the SDK retries. | T | LP-2 | none | One failure does not lose the whole review | 8.8 |
-| OPS-004 | The application shall provide a clear memory control in its page. | T | LP-2 | none | Decided by the human partner | 8.8.3 |
+| OPS-004 | The application shall provide a clear memory control in its page, which asks for confirmation before clearing and is disabled while a review runs. | T | LP-2 | none | Decided by the human partner; clearing costs a full re-evaluation | 8.8.3, AD-5 8.1.2 |
 | OPS-005 | The application shall provide, during the extraction and the judgement of a traceability check, an `Interrompi` control that aborts the AI service request in progress and sends no further request. | T | LP-4 | none | The engineer bounds the cost | AD-4 7.9 |
 | OPS-006 | The application shall run at most one traceability check at a time: starting a check stops the one in progress and deletes its data. | T | LP-4 | none | Bounded cost and memory | AD-4 7.9 |
 | OPS-007 | The application shall keep answering requests after the reading of a customer file exceeds its memory or time limit, and shall show a message for that file. | T | LP-4 | none | A hostile file does not stop the application | AD-4 7.9 |
@@ -282,7 +297,7 @@ V1 and V1.1 have no mission, environmental, integrated logistics support, physic
 | ID | Requirement | Verif. | Situation | Tolerance | Justification | Source |
 |----|-------------|--------|-----------|-----------|---------------|--------|
 | DES-001 | The application shall be written in TypeScript with strict mode enabled, on the Next.js framework. | I | LP-3 | none | Stack chosen by the human partner | 7.1 |
-| DES-002 | The template columns and the template version shall be defined in one source module, from which the template generation, the file validation, and the export read them. | R | LP-3 | none | A new column is a small change; decided by the human partner | 8.2 |
+| DES-002 | The template columns and the template version shall be defined in one source module, from which the template generation, the file validation, the conversion, and the export read them; the titles of Table 7-6 shall be defined in the same module. | R | LP-3 | none | A new column is a small change; decided by the human partner | 8.2, AD-5 8.2.3 |
 | DES-003 | The status thresholds of FUN-016 shall be defined in one source module. | R | LP-3 | none | Thresholds will be tuned with use | 8.5 |
 | DES-004 | Every call to the AI service shall go through one function, `reviewRequirements`, and no other module shall import the AI service SDK. | I | LP-3 | none | V1.2 replaces the AI service by replacing one implementation | 6, 8.8 |
 | DES-005 | The system prompt shall be stored in a file in the repository that holds its version. | I | LP-3 | none | Verdicts are traceable to the prompt that produced them | 8.8 |
@@ -377,3 +392,34 @@ The first row that applies sets the status.
 | PARTIAL | `FFEB9C` | has at least one `DERIVED` link, and at least one part of FUN-050 is covered by no requirement |
 | CONTESTED | `FFEB9C` | is cited, and every link to it is `NOT_DERIVED` |
 | NOT EVALUATED | `D9D9D9` | in every other case: a link to it, or its coverage judgement, has no valid AI result |
+
+#### Table 7-6: Column titles recognised by the conversion
+
+| Template column | Titles recognised | Required in the source file |
+|-----------------|-------------------|-----------------------------|
+| `ID` | `ID`, `Req ID`, `Req. ID`, `Requirement ID`, `Identifier`, `ID requisito`, `Identificativo` | yes |
+| `Requirement` | `Requirement`, `Requirement Text`, `Text`, `Description`, `Requisito`, `Testo`, `Testo requisito`, `Testo del requisito`, `Descrizione` | yes |
+| `Verification Method` | `Verification Method`, `Verification`, `Method`, `VM`, `Metodo di verifica`, `Metodo`, `Verifica` | no |
+| `Traceability` | `Traceability`, `Parent`, `Parent Requirement`, `Parent ID`, `Source`, `Tracciabilità`, `Requisito padre`, `Origine` | no |
+
+#### Table 7-7: Verification method names recognised by the conversion
+
+Compared without regard to letter case and to leading and trailing spaces, with consecutive spaces counted as one.
+
+| Letter | Names recognised |
+|--------|------------------|
+| `T` | `T`, `Test`, `Testing`, `Prova`, `Collaudo` |
+| `A` | `A`, `Analysis`, `Analisi` |
+| `R` | `R`, `RoD`, `Review`, `Review of Design`, `Review of Document`, `Review of Doc`, `Review of Documentation`, `Revisione`, `Riesame`, `Revisione del progetto`, `Revisione della documentazione` |
+| `I` | `I`, `Inspection`, `Ispezione` |
+
+#### Table 7-8: Conditions that stop a conversion
+
+| Code | The file is not converted when | Data reported |
+|------|--------------------------------|---------------|
+| X01 | It is not a readable `.xlsx` file, it has no visible sheet, or its first visible sheet has a row numbered above 1 048 576. Only violation reported. | none |
+| X02 | It is larger than 5 MB (5 242 880 bytes). Only violation reported. | none |
+| X03 | No title in row 1 matches a title of Table 7-6 for `ID` | the template column, the titles of Table 7-6 for it |
+| X04 | No title in row 1 matches a title of Table 7-6 for `Requirement` | the template column, the titles of Table 7-6 for it |
+| X05 | Two or more titles in row 1 match the titles of Table 7-6 for the same template column | the template column, each matching title (first 100 characters followed by `…` when longer) and its column letter |
+| X06 | None of X03 to X05 applies, and no row below row 1 has a value in a matched column | none |

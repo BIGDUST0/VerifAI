@@ -20,7 +20,9 @@
 | T-016 | [Update the Software User Manual to Baseline T-015](T-016-sum-baseline-t015.md) | DOC | 2026-11-18-ecss-documentation-design.md | none | T-015 | APPROVED |
 | T-017 | [Present the project in a README](T-017-readme.md) | DOC | 2026-11-29-readme-design.md | none | T-016 | APPROVED |
 | T-018 | [Run a review over the validated requirements, with the verdict memory and groups of 10](T-018-review-job.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | IF-004, OPS-003, FUN-026 (no AI call for a stored result), FUN-027 (every valid result stored), FUN-059, FUN-017 (C1–C3 reported); progress count of FUN-018 | T-015 | APPROVED |
-| T-019 | [Upload a requirements file, start one review at a time, and report its state, in request handlers](T-019-review-handlers.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002 (no AI call for a rejected file), FUN-003, FUN-061, FUN-062 (state served), OPS-002 (validation without a key, no review); state served for FUN-018 | T-018 | IN PROGRESS |
+| T-019 | [Upload a requirements file, start one review at a time, and report its state, in request handlers](T-019-review-handlers.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002 (no AI call for a rejected file), FUN-003, FUN-061, FUN-062 (state served), OPS-002 (validation without a key, no review); state served for FUN-018 | T-018 | APPROVED |
+| T-020 | [Serve the review handlers at `/reviews` in the running app](T-020-reviews-route.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002 (V01, V02 through the running app), OPS-002 (through the running app) | T-019 | APPROVED |
+| T-021 | [Lay out the page in four sections, with styles and the missing key notice](T-021-page-foundation.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | OPS-002 (the page shows the missing key and how to set it), FUN-060 | T-020 | IN PROGRESS |
 
 ## V1 plan
 
@@ -39,10 +41,17 @@ The next tasks of V1, in order. Each task file is written only after the task be
 | 5a | Documentation batch 2: DDF, DJF, TR updated by Claude on 2026-11-29 to Baseline T-015; SUM by T-016. Closed 2026-11-29 | DOC | — |
 | 6 | T-018: `runReview`, the review job as a library function: groups of 10, progress count, failure handling, skipping the AI for requirements found in the verdict memory, storing every valid result, continuing when the memory cannot be written | DEV | IF-004, OPS-003, FUN-026, FUN-027, FUN-059, FUN-017 (C1–C3); progress count of FUN-018 |
 | 6a | T-019: request handlers in `src/server/reviews.ts` (split on 2026-11-29 from the routes task): `Origin` check, 5 MB limit before reading the body, validation with the first 500 errors and IDs cut at 100 characters, one review at a time, state of the last review, selection of the reviewer and of the requested model | DEV | FUN-002 (no AI call for a rejected file), FUN-003, FUN-061, FUN-062 (state served), OPS-002 (validation without a key, no review); state served for FUN-018 |
-| 6b | Route `src/app/reviews/route.ts` serving the T-019 handlers at `/reviews` with `process.env` and `data/verdict-memory.json`, proven with the app running | DEV | FUN-002, FUN-003, FUN-061, OPS-002, through the running app |
-| 7 | Page: upload, error list, notice about the memory file, progress refreshed every second, results table, clear memory control, missing key notice with instructions (validation still available), reconnection to the running or last review on load | DEV | FUN-003, FUN-018, FUN-019, FUN-028, FUN-060, FUN-062, OPS-002, OPS-004 |
+| 6b | T-020: route `src/app/reviews/route.ts` serving the T-019 handlers at `/reviews` with `process.env` and `data/verdict-memory.json`, proven with the app running and no key. FUN-061 and FUN-062 through the running app move to order 9 (spec § 8.8.1, "Test della route") | DEV | FUN-002, OPS-002, through the running app |
+| 7 | Page and converter, `docs/specs/2026-12-13-v1-page-and-converter-design.md` (approved 2026-12-13) with its interface specification `docs/specs/2026-12-13-v1-page-interface-design.md`, in seven tasks: | — | — |
+| 7a | T-021: page foundation: test tooling (jsdom, React Testing Library), tokens and base styles, the four sections, section 1, the missing key notice (page rendered per request), the memory notice | DEV | OPS-002 (notice), FUN-060 |
+| 7a2 | Page, progress and reconnection: `GET /reviews` on load and every second while a review runs, state texts, empty states of section 4 | DEV | FUN-018, FUN-062 |
+| 7a3 | Page, upload: picker of section 3, `POST /reviews` and every response, error list | DEV | FUN-003, OPS-002 (validation without a key) |
+| 7b | Page, section 4: compact results table, details opened from a row, differences highlighted in the suggested requirement | DEV | FUN-019, FUN-069, FUN-012, FUN-013, FUN-017 |
+| 7c | Clear memory: `DELETE /memory` and the control of section 3 | DEV | FUN-028, FUN-070, OPS-004 |
+| 7d | Converter: module, `POST /convert`, shared `Origin` and size checks moved out of `src/server/reviews.ts` | DEV | FUN-063 to FUN-066, FUN-068 |
+| 7e | Page, section 2: convert your file | DEV | FUN-067, FUN-068 |
 | 8 | Export of the reviewed file | DEV | FUN-020 to FUN-025 |
-| 9 | End-to-end test with the fake AI | DEV | all FUN, through the page |
+| 9 | End-to-end test with the fake AI, the converter included. It also proves, through the running app, one review at a time and the shared state across requests, and decides how the test keeps the user's `data/verdict-memory.json` untouched | DEV | all FUN, through the page; FUN-061, FUN-062 |
 | 10 | Live test against the AI service on reference requirements; also checks `REVIEW_EFFORT` and `REVIEW_MAX_TOKENS` (spec § 8.8.6) | DEV | FUN-009 to FUN-014, IF-006 |
 | — | Documentation batch 3, closing V1 | DOC | — |
 
