@@ -5,9 +5,9 @@
 | Document | TR |
 | DRD | ECSS-E-ST-10-02C Rev.1 (1 February 2018), Annex C |
 | Product | Requirements review application |
-| Issue / Revision | 2 / 0 |
-| Date | 2026-11-29 |
-| Baseline | T-015 |
+| Issue / Revision | 3 / 0 |
+| Date | 2026-12-14 |
+| Baseline | T-024 |
 | Owner | Claude |
 
 ## Change Log
@@ -17,6 +17,7 @@
 | 0 / 0 | 2026-11-18 | none | Skeleton created from the DRD |
 | 1 / 0 | 2026-11-24 | T-007 | Batch 1, T-001 to T-007: sections 1, 4.1, 5.1, 6.1 |
 | 2 / 0 | 2026-11-29 | T-015 | Batch 2, T-009 to T-015: sections 4.2, 5.2, 6.2; section 1 and section 3 extended |
+| 3 / 0 | 2026-12-14 | T-024 | Batch 3, T-018 to T-024: sections 4.3, 5.3, 6.3; section 1 and section 3 extended |
 
 ## How This Document Is Maintained
 
@@ -33,7 +34,8 @@ Open issues, assumptions and constraints:
 - `tests/server/startup.test.ts` starts the real application with `npm start` on `127.0.0.1:3000`. The port must be free before the suite runs; each review checks that it is free afterwards.
 - Batch 1 verifies library functions (validation, code checks, score) at unit level. Requirements that also need the upload route, the page, the AI service or the export are only partly verified; section 6.1 says which.
 - Batch 2 verifies the AI review library and the verdict memory at unit level, still without the review job, the page or the export; section 6.2 says which requirements stay open.
-- No test calls the real AI service (spec § 9, decided by the human partner). The Claude implementation is tested with a simulated request function and with a local `fetch` spy. The live test on reference requirements is planned at the end of V1.
+- Batch 3 verifies the review job, the route `/reviews` and the page with its upload and progress. The routes are tested with the application running; the page is tested in jsdom with a simulated `fetch`. Nothing yet tests a whole review through the running application: that is the end-to-end test planned in V1 (section 6.3).
+- No test calls the real AI service (spec § 9, decided by the human partner). The Claude implementation is tested with a simulated request function and with a local `fetch` spy. The startup test runs the application with `ANTHROPIC_API_KEY` set to one space and `REVIEWER_FAKE_AI=0`, so no review starts. The live test on reference requirements is planned at the end of V1.
 - The suite is required to pass when the computer runs no other heavy work (spec § 8.10). Under heavy CPU load, timing tests of the validation can fail; with little free memory, `next build` inside the startup test can run out of memory (section 5.2, PB-8 and PB-9).
 
 ## 2 Applicable and Reference Documents
@@ -63,6 +65,8 @@ Open issues, assumptions and constraints:
 | Round | One review of a task. A task approved at its first review has one round |
 | Differential check | A comparison of the implementation with an independent prototype written by Claude before hand-off, on many generated inputs |
 | Mutation run | The task's tests run against copies of the module, each with one required behaviour removed; each copy must make at least one test fail |
+| Red run | The task's new tests run against the code as it was before the change; each must fail or pass as the `Before` column of the task states |
+| Prerender check | `node -e` reading `.next/prerender-manifest.json` after a build, to show that a page or route answers at every request and is not served from a file built in advance |
 
 ## 4 Test Results
 
@@ -328,6 +332,163 @@ Batch 2 verifies, by test or inspection, the 18 V1 requirements its tasks cite f
 
 The 7 tasks took 9 review rounds: 7 approvals and 2 `CHANGES REQUIRED` rounds, both for T-014. 4 task revisions were BLOCKED before implementation: two of T-009, one of T-012, one of T-014 (section 5.2).
 
+### 4.3 Batch 3: T-018 to T-024
+
+**Execution dates:** 2026-11-29 to 2026-12-14.
+
+**Test articles:** the application in the working tree at each review. The test specification and procedure of each task is its task file (AD-2). T-016, the documentation task that closed batch 2, and T-017, the README, are not part of this batch.
+
+#### 4.3.1 As-run results of the approving review of each task
+
+Runs by Claude, in the review that approved the task. The runs of earlier rounds are in the reviews and in section 5.3. The reviews of this batch do not record the shell, except T-024 (PowerShell).
+
+**T-018, Run a review over the validated requirements, with the verdict memory and groups of 10.** Review round 1, 2026-11-29.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| P5 | port probe, before V1 | 0 | `free` | PASS |
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/review/job.test.ts` | 0 | `Test Files  1 passed (1)`, `Tests  11 passed (11)` | PASS |
+| V3 | `npm.cmd test` | 0 | `Test Files  11 passed (11)`, `Tests  265 passed (265)` | PASS |
+| V4 | data and fixture folder check, after V3 | 0 | `false 0` | PASS |
+| V5 | port probe, after V3 | 0 | `free` | PASS |
+
+V4 was run after Claude had moved its own T-017 logs out of `tests/tmp/` (section 5.3, NC-15). Additional check: a mutation run on 6 mutants of `src/review/job.ts`, built as `.mjs` copies without editing `src/`: no `try/catch` around the store, results stored under the answering model, no progress after the memory read, memory ignored, groups of 11, forbidden terms sent. Each made at least one test fail (`tests/scripts/t018claude/mut/`).
+
+**T-019, Upload a requirements file, start one review at a time, and report its state, in request handlers.** Review round 1, 2026-12-01.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/server/reviews.test.ts` | 0 | `Test Files  1 passed (1)`, `Tests  26 passed (26)` | PASS |
+| V3 | `npm.cmd test` | 0 | `Test Files  12 passed (12)`, `Tests  291 passed (291)` | PASS |
+| V4 | data and fixture folder check, after V3 | 0 | `false 0` | PASS |
+| V5 | port probe, after V3 | 0 | `free` | PASS |
+
+Additional check: a mutation run on 13 mutants of `src/server/reviews.ts` (`tests/scripts/t019claude/mut/`). 12 were caught, among them the body read before the `Origin` check, the `Content-Length` pre-check removed, the limit off by one, IDs cut on UTF-16 units, the setup read once, the `running` check removed, and a 50 ms wait between that check and the start. One survives: a single `await Promise.resolve()` between the check and the start (section 5.3, PB-14).
+
+**T-020, Serve the review handlers at `/reviews` in the running app.** Review round 1, 2026-12-13. The port was free before the run.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/server/startup.test.ts` | 0 | `Test Files  1 passed (1)`, `Tests  17 passed (17)` | PASS |
+| V3 | `npm.cmd test` | 0 | `Test Files  12 passed (12)`, `Tests  298 passed (298)` | PASS |
+| V4 | data and fixture folder check, after V3 | 0 | `false 0` | PASS |
+| V5 | port probe, after V3 | 0 | `free` | PASS |
+| V6 | prerender check: `/reviews` in the prerender manifest, after V3 | 0 | `false` | PASS |
+
+The red run was not reproduced by Claude (section 5.3, deviations).
+
+**T-021, Lay out the page in four sections, with styles and the missing key notice.** Review round 2 (task revision 2, report revision 3), 2026-12-14. The port was free before the run.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | devDependencies versions | 0 | `29.1.1 16.3.3 10.4.2` | PASS |
+| V2 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V3 | `npx.cmd vitest run tests/app` | 0 | `Test Files  2 passed (2)`, `Tests  8 passed (8)` | PASS |
+| V4 | `npx.cmd vitest run tests/server/startup.test.ts` | 0 | `Test Files  1 passed (1)`, `Tests  18 passed (18)` | PASS |
+| V5 | `npm.cmd test` | 0 | `Test Files  14 passed (14)`, `Tests  307 passed (307)` | PASS |
+| V6 | prerender check: `/` in the prerender manifest, after V5 | 0 | `false` | PASS |
+| V7 | data and fixture folder check, after V5 | 0 | `false 0` | PASS |
+| V8 | port probe, after V5 | 0 | `free` | PASS |
+
+Additional checks: the fixed style test run unchanged on a copy of the real stylesheet (`Tests  2 passed (2)`) and on the round 1 mutant (`Tests  1 failed | 1 passed (2)`, failing at the media check), from `tests/scripts/t021claude/ctlroot` and `mutroot`. In round 1, `code-reviewer` found no API key, `anthropic` or `@anthropic-ai` in the 6 JavaScript chunks and the CSS chunk of `.next/static`.
+
+**T-022, Show the state of the review on load and while it runs.** Review round 1, 2026-12-14.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| P5 | port probe | 0 | `free` | PASS |
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/app/review-sections.test.tsx` | 0 | `Test Files  1 passed (1)`, `Tests  13 passed (13)` | PASS |
+| V3 | `npx.cmd vitest run tests/app` | 0 | `Test Files  3 passed (3)`, `Tests  22 passed (22)` | PASS |
+| V4 | `npx.cmd vitest run tests/server/startup.test.ts` | 0 | `Test Files  1 passed (1)`, `Tests  18 passed (18)` | PASS |
+| V5 | `npm.cmd test` | 0 | `Test Files  15 passed (15)`, `Tests  321 passed (321)` | PASS |
+| V6 | prerender check: `/` in the prerender manifest | 0 | `false` | PASS |
+| V7 | data and fixture folder check | 0 | `false 0` | PASS |
+| V8 | port probe | 0 | `free` | PASS |
+
+Additional check: the ellipsis of `Retrying…` is U+2026 in the code and in the tests, checked byte by byte (`342 200 246`).
+
+**T-023, Upload a file from section 3 and show every answer of the server.** Review round 1 (task revision 2), 2026-12-14.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/app/review-upload.test.tsx` | 0 | `Test Files  1 passed (1)`, `Tests  16 passed (16)` | PASS |
+| V3 | `npx.cmd vitest run tests/app` | 0 | `Test Files  4 passed (4)`, `Tests  39 passed (39)` | PASS |
+| V4 | `npx.cmd vitest run tests/server/startup.test.ts` | 0 | `Test Files  1 passed (1)`, `Tests  18 passed (18)` | PASS |
+| V5 | `npm.cmd test`, four runs | 1, 0, 1, 0 | runs 1 and 3: `Tests  1 failed \| 337 passed (338)`; runs 2 and 4: `Test Files  16 passed (16)`, `Tests  338 passed (338)` | PASS on rerun (section 5.3, PB-17) |
+| V6 | prerender check: `/` in the prerender manifest | 0 | `false` | PASS |
+| V7 | data and fixture folder check | 0 | `false 0` | PASS |
+| V8 | port probe | 0 | `free` | PASS |
+
+The failing test of run 3 was `tests/review/verdict-memory.test.ts > rememberVerdicts > keeps the stored entries and replaces the entry with the same key`, with `EPERM` on the rename of the memory file; run 1 kept only the summary. No file of T-023 is involved. Additional check: the ellipsis of `Uploading…` is U+2026, checked byte by byte.
+
+**T-024, Retry the rename of the verdict memory file when Windows reports it locked.** Review round 1, 2026-12-14, PowerShell.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| V1 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| V2 | `npx.cmd vitest run tests/review/verdict-memory-rename.test.ts` | 0 | `Tests  4 passed (4)` | PASS |
+| V3 | `npx.cmd vitest run tests/review` | 0 | `Test Files  7 passed (7)`, `Tests  113 passed (113)` | PASS |
+| V4 | `npm.cmd test` | 0 | `Test Files  17 passed (17)`, `Tests  342 passed (342)` | PASS |
+| V5 | data and fixture folder check, after V4 | 0 | `false 0` | PASS |
+
+Additional check, red run: `npx vitest run --config tests/scripts/t024claude/vitest.red.config.mjs` serves the committed version of `src/review/verdict-memory.ts` to the new test file, without changing `src/`. Exit 1, `Tests  3 failed | 1 passed (4)`: the three retry tests fail and the `ENOENT` test passes, as the task's `Before` column states.
+
+#### 4.3.2 Fresh run of the whole suite
+
+Run by Claude on 2026-12-14 at 22:32, PowerShell, at Baseline T-024, on a computer running no other test or build.
+
+| # | Command | Exit | Output | Result |
+|---|---------|------|--------|--------|
+| 1 | port probe | 0 | `free` | PASS |
+| 2 | `npx.cmd tsc --noEmit` | 0 | no output | PASS |
+| 3 | `npx.cmd vitest run --reporter=default --reporter=json --outputFile.json=tests/scripts/batch3/batch3-fresh.json` | 0 | `Test Files  17 passed (17)`, `Tests  342 passed (342)` | PASS |
+| 4 | port probe | 0 | `free` | PASS |
+| 5 | `git check-ignore .env.local data/verdict-memory.json` | 0 | `.env.local`, `data/verdict-memory.json` | PASS |
+| 6 | data and fixture folder check | 0 | `false 0` | PASS |
+
+| Test file | Tests | Passed |
+|-----------|-------|--------|
+| `tests/server/startup.test.ts` | 18 | 18 |
+| `tests/server/reviews.test.ts` | 26 | 26 |
+| `tests/app/page.test.tsx` | 6 | 6 |
+| `tests/app/review-sections.test.tsx` | 13 | 13 |
+| `tests/app/review-upload.test.tsx` | 16 | 16 |
+| `tests/app/styles.test.ts` | 4 | 4 |
+| `tests/template/generate.test.ts` | 3 | 3 |
+| `tests/template/validate.test.ts` | 66 | 66 |
+| `tests/checks/code-checks.test.ts` | 57 | 57 |
+| `tests/checks/score.test.ts` | 20 | 20 |
+| `tests/review/response.test.ts` | 48 | 48 |
+| `tests/review/fake.test.ts` | 12 | 12 |
+| `tests/review/prompt.test.ts` | 5 | 5 |
+| `tests/review/review-requirements.test.ts` | 18 | 18 |
+| `tests/review/verdict-memory.test.ts` | 15 | 15 |
+| `tests/review/verdict-memory-rename.test.ts` | 4 | 4 |
+| `tests/review/job.test.ts` | 11 | 11 |
+| **Total** | **342** | **342** |
+
+#### 4.3.3 Analysis and assessment
+
+- Every verification command of every task gave its expected result in the approving review, except T-023 V5, which passed at the second run for a cause outside the task (PB-17). The fresh run confirms all 342 tests at the Baseline: no test of an earlier batch was broken by a later task.
+- The tests assert exact values. For each task Claude checked in review that each named test exists, asserts the values of the task, and failed before the change where the task says so: from the red run in the report, from a mutation run (T-018, T-019), or from Claude's own red run (T-024). For T-020 the check rests on the order of the assertions (section 5.3, deviations).
+- Beyond the task's tests, the reviews add independent evidence: mutation runs (T-018, T-019, T-021), a search for secrets in the browser bundle (T-021), byte checks of the texts (T-022, T-023), security reviews of the handlers and of the route (T-019, T-020), and a red run against the previous module (T-024).
+- PB-10 of batch 2 is closed: T-018 keeps a review going when the memory cannot be written, and T-024 retries the rename when the lock is transient. After T-024 every whole-suite run that Claude made passed at the first run: V4 of T-024 and the fresh run.
+- PB-9 did not recur: no run of this batch stopped with `heap out of memory`.
+- Every `npm.cmd test` run still prints Node's DEP0190 warning, caused by `spawn("npm.cmd", ["start"], { shell: true })` in the startup test. The arguments are fixed literals; the warning does not affect any result.
+
+#### 4.3.4 Synthesis
+
+Batch 3 verifies, by test or inspection, the 8 V1 requirements its tasks cite for the first time: IF-004, OPS-002, OPS-003, FUN-018, FUN-059, FUN-060, FUN-061, FUN-062. It also completes the verification of FUN-002, FUN-003, FUN-026 and FUN-027, and extends that of FUN-017, DES-006 and DES-008.
+- 9 requirements are closed in this batch: IF-004, OPS-002, OPS-003, FUN-002, FUN-003, FUN-018, FUN-026, FUN-027, FUN-060.
+- 4 cited by the batch stay open until the results table or the end-to-end test completes them: FUN-017, FUN-059, FUN-061, FUN-062 (section 6.3).
+
+The 7 tasks took 8 review rounds: 7 approvals and 1 `CHANGES REQUIRED` round, for T-021. 2 task revisions were BLOCKED before implementation, one of T-021 and one of T-023, and one report was BLOCKED after implementation, T-018 (section 5.3).
+
 ## 5 Anomalies
 
 ### 5.1 Batch 1: T-001 to T-007
@@ -388,6 +549,35 @@ The 7 tasks took 9 review rounds: 7 approvals and 2 `CHANGES REQUIRED` rounds, b
 - T-009: Codex ran V4–V6 as `npm.cmd test -- --reporter=default`, because the default output of Vitest in that shell does not print the duration lines the task asked to copy. The flag changes only the output. Claude's own V4–V6 used the command as written.
 - T-015: V4 passed at the third run, for the reason in PB-9.
 - Batch 2 fresh run: the suite was run as `npx.cmd vitest run` with a JSON reporter added, to record the per-file counts. It runs the same tests as `npm.cmd test` (`vitest run`).
+
+### 5.3 Batch 3: T-018 to T-024
+
+**Nonconformances.**
+
+| ID | Task | Kind | Date | Description | Resolution |
+|----|------|------|------|-------------|------------|
+| NC-15 | T-018 | BLOCKED (report) | 2026-11-29 | Codex implemented the task, and every check passed except V4, which printed `false 3` instead of `false 0`. The three files in `tests/tmp/` were suite logs of Claude's T-017 review, written to the wrong folder. | Claude moved them to `tests/scripts/t017/`. The task did not change. Claude's V4 after the move passed, and the task was approved at the first review. |
+| NC-16 | T-021 | BLOCKED | 2026-12-13 | Revision 1 stopped before implementation: AC4 and AC5 assert an absence (no key notice, no key in the page), and the task said they fail before the change. The page of T-020 already met them. | Task revision 2: their `Before` is `passes`; they guard the condition of the notice together with AC3. Nothing else changed. |
+| NC-17 | T-021 | CHANGES REQUIRED, round 1 | 2026-12-13 | The AC8 check of the media query, in `tests/app/styles.test.ts`, took the text from the first `{` after `@media (max-width: 47.99rem)` to the last `}` of the file. A mobile `.page` rule written after the media block passed. Claude reproduced it with a mutant stylesheet (`tests/scripts/t021claude/media-mutant.mjs`). | The test finds the closing brace of the media block by counting braces, and checks `.page` in that body alone. The stylesheet did not change. Approved in round 2. |
+| NC-18 | T-023 | BLOCKED | 2026-12-14 | Revision 1 swapped the child counts of section 3: the key notice is there when `missingKey` is `true`, so that case has one child more. | Task revision 2: the picker placement sentence, the order-test bullets and AC17 corrected. Approved at the first review. |
+
+**Problems found that are not nonconformances of a task.**
+
+| ID | Found in | Description | Resolution |
+|----|----------|-------------|------------|
+| PB-13 | T-019 review (`security-engineer`, checked by Claude in `next@16.4.6`) | Because the application has a proxy, Next.js reads the whole body of every `POST` before the handler runs, keeping at most 10 MiB. The `Origin` check and the reader cancel of the handler hold inside the module, not in the running app. | Decided by the human partner on 2026-12-01 (spec § 8.8.1): accepted. A foreign site still starts no review and no AI call. T-020 AC5 and AC6 prove V02 through the running app, with and without `Content-Length`. |
+| PB-14 | T-019 review, mutation run | A mutant with one `await Promise.resolve()` between the `running` check and the start of a review passes AC20, because the two uploads go through `validateUpload`, which takes many event-loop turns. | No change: a limit of AC20 as Claude wrote it. The code has no `await` between the two steps, checked by inspection; a 50 ms wait is caught. |
+| PB-15 | T-021 review | `npm audit` reports 8 findings in dependencies of exceljs 4.4.0 that existed before the task: `unzipper` 0.10.14 (high, GHSA-2756-j7rr-9464), `glob` 7.2.3 (moderate) and `archiver`, `archiver-utils`, `zip-stream`, `rimraf`, besides `uuid` (PB-2). | Accepted by the human partner on 2026-12-14 (spec § 8.11): exceljs uses them only in its streaming reader and writer, which the application does not use, and never calls the vulnerable `Extract`. |
+| PB-16 | T-022 review | Four cases the code handles but no criterion tests: a status other than 200 whose body has a valid `state`; a body that is not JSON; an unmount while a request is in flight; the warning placed after the progress text when the total is 0. Also out of contract: a `done` answer without `results` would throw. | No change: `GET /reviews` always sends `results` with `done` (T-019, T-020). The four cases become criteria only if a later task changes this behaviour. |
+| PB-17 | T-023 review, V5 | `npm.cmd test` failed 2 runs in 4, each time in `tests/review/verdict-memory.test.ts` with `EPERM` on the rename of `verdict-memory.json.tmp`: PB-10 of batch 2, hit by a short-lived handle on a just-written file, most likely a scanner. | Closed by T-024: the rename is retried up to 10 times, 50 ms apart, on `EPERM`, `EACCES` and `EBUSY`. With PB-10's job part closed by T-018 (a failed store is ignored), PB-10 is closed. After a final failure the `.tmp` file still stays until the next save. |
+| PB-18 | T-019 review | `.gitignore` changed from `.env.local` to `.env*` outside any task; the change was later committed by the human partner (`b2990d3`, 2026-12-13). | No task change. It widens the exclusion; CFG-001 still holds (section 4.3.2, command 5). |
+
+**Deviations from the test procedures.**
+- T-018: Codex's V4 failed for the cause in NC-15. Claude's V4 ran after the move.
+- T-020: Claude did not reproduce the red run, because it would mean removing a product file. Each of AC1–AC6 asserts the status first, with an expected 200, 422, 503 or 403, so a 404 from a missing route fails all six; the report's red run shows that. AC7 and AC8 were expected to pass before the change, and did.
+- T-023: V5 passed at the second run. The task's rerun rule named only the `heap out of memory` of PB-9 and one failing test of `tests/template/validate.test.ts`. The failure of PB-17 was outside both and outside the task; it was recorded in the review and fixed by T-024.
+- T-024: the red run used a Vitest configuration in `tests/scripts/t024claude/` that serves the committed version of the module, so that `src/` was not edited.
+- Batch 3 fresh run: the suite was run as `npx.cmd vitest run` with a JSON reporter added, to record the per-file counts. It runs the same tests as `npm.cmd test` (`vitest run`).
 
 ## 6 Conclusions
 
@@ -450,3 +640,35 @@ Open issues of the batch:
 No test failed in the fresh run at the Baseline.
 
 Cross-references to separate test analyses: the review scripts in `tests/scripts/` (`t010`, `t010sec`, `t011`, `t012`, `t014r4`, `t015claude`, `t015cr`), cited in the reviews.
+
+### 6.3 Batch 3: T-018 to T-024
+
+Test ids are `file > describe > it`, or the acceptance criteria of the task named.
+
+| Requirement | Verified by | Result | Close-out |
+|-------------|-------------|--------|-----------|
+| IF-004 | `tests/review/job.test.ts`, T-018 AC1 (23 requirements sent as 10, 10, 3, in file order) | PASS | Closed |
+| OPS-003 | `tests/review/job.test.ts`, T-018 AC5 | PASS | Closed |
+| FUN-026 | `tests/review/job.test.ts`, T-018 AC3, AC7 (requirements found in memory not sent) | PASS | Closed |
+| FUN-027 | `tests/review/job.test.ts`, T-018 AC4, AC10; `tests/review/verdict-memory-rename.test.ts`, T-024 AC1–AC4 | PASS | Closed |
+| FUN-002 | `tests/server/reviews.test.ts`, T-019 AC8–AC13, AC15; `tests/server/startup.test.ts`, T-020 AC2, AC5, AC6 (V01 and V02 through the running app, no review started) | PASS | Closed |
+| FUN-003 | `tests/server/reviews.test.ts`, T-019 AC13, AC14; `tests/app/review-upload.test.tsx`, T-023 AC7–AC10 | PASS | Closed |
+| FUN-018 | `tests/review/job.test.ts`, T-018 AC2; `tests/server/reviews.test.ts`, T-019 AC18; `tests/app/review-sections.test.tsx`, T-022 AC4, AC5, AC10 | PASS | Closed |
+| OPS-002 | `tests/server/reviews.test.ts`, T-019 AC3, AC15; `tests/server/startup.test.ts`, T-020 AC2, AC3, T-021 AC9; `tests/app/page.test.tsx`, T-021 AC3–AC5; `tests/app/review-upload.test.tsx`, T-023 AC11 | PASS | Closed |
+| FUN-060 | `tests/app/page.test.tsx`, T-021 AC6 | PASS | Closed |
+| DES-006 | `tests/server/reviews.test.ts`, T-019 AC1–AC3 (selection read at every upload) | PASS | Closed |
+| DES-008 | `tests/server/startup.test.ts`, T-020 AC7 (`Host` on `/reviews`) | PASS | Closed |
+| FUN-017 | `tests/review/job.test.ts`, T-018 AC8 (C1–C3 and the reason returned with NOT EVALUATED) | PASS | Open: the results table and the export must still report C1–C3 |
+| FUN-059 | `tests/review/job.test.ts`, T-018 AC9 | PASS | Open: the results table must show every result |
+| FUN-061 | `tests/server/reviews.test.ts`, T-019 AC19–AC21; `tests/app/review-upload.test.tsx`, T-023 AC12 | PASS | Open: the end-to-end test must prove one review at a time through the running app |
+| FUN-062 | `tests/server/reviews.test.ts`, T-019 AC4, AC17, AC18; `tests/server/startup.test.ts`, T-020 AC1; `tests/app/review-sections.test.tsx`, T-022 AC1, AC3–AC9 | PASS | Open: the results table must show the last review's results; the end-to-end test must prove the state shared across requests in the running app |
+
+Open issues of the batch:
+- PB-9, a constraint of the computer, not seen in this batch;
+- PB-11, an input to the export task;
+- PB-14 and PB-16, limits of the criteria, with no defect found;
+- the residual risks PB-3, PB-4, PB-12, PB-13 and PB-15, accepted for V1.
+
+PB-10 is closed (PB-17). No test failed in the fresh run at the Baseline.
+
+Cross-references to separate test analyses: the review scripts in `tests/scripts/` (`t018claude`, `t019claude`, `t020claude`, `t021claude`, `t022claude`, `t023claude`, `t024claude`, `batch3`), cited in the reviews.

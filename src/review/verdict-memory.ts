@@ -7,6 +7,7 @@ import { reviewResponseSchema, type RequirementReview } from "./response";
 import type { BatchReview, ReviewItem } from "./reviewer";
 
 export const VERDICT_MEMORY_PATH = path.join(process.cwd(), "data", "verdict-memory.json");
+const renamePause = new Int32Array(new SharedArrayBuffer(4));
 
 export type StoredVerdict = { model: string; review: RequirementReview };
 
@@ -82,5 +83,16 @@ export function rememberVerdicts(filePath: string, model: string, items: ReviewI
   const temporaryPath = filePath + ".tmp";
   mkdirSync(path.dirname(filePath), { recursive: true });
   writeFileSync(temporaryPath, JSON.stringify(memory));
-  renameSync(temporaryPath, filePath);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      renameSync(temporaryPath, filePath);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException | null | undefined)?.code;
+      if (attempt === 11 || (code !== "EPERM" && code !== "EACCES" && code !== "EBUSY")) {
+        throw error;
+      }
+      Atomics.wait(renamePause, 0, 0, 50);
+    }
+  }
 }

@@ -133,6 +133,11 @@ Una tabella compatta, una riga per requisito, nell'ordine del file *(scelta di C
 - **Dettagli** (FUN-019), aperti dalla riga: il testo originale del requisito; spiegazioni dei controlli falliti, correzioni di S1 come `errata → corretta`, termini vietati trovati da C2, riformulazione (solo per RED e YELLOW, FUN-012; con il prefisso `<ID>.<n>` per un requisito diviso, FUN-013), metodo dichiarato, metodo suggerito con motivazione, e per un `NOT EVALUATED` il motivo (`schema`, `rule`, `error`, `refusal`, con il testo deciso con te).
 - **Differenze evidenziate** *(deciso da te il 2026-12-13)*: nella riformulazione le parole nuove o cambiate rispetto al testo originale sono evidenziate, con un colore diverso da quelli dello status. Regola, a livello di parola: interfaccia § 3.11.1. Solo nella pagina, non nell'Excel.
 - Il posto del pulsante dell'export, aggiunto dal suo task.
+- *Scelte di Claude, 2026-12-14, scrivendo il task della tabella (T-025). Non cambiano ciò che l'utente vede:*
+  - **Tre task invece di uno** (§ 8.5, punto 2): la tabella; poi la colonna `Details` con il pannello dei dettagli; poi le differenze evidenziate. Un solo task avrebbe superato le 400 righe. La tabella arriva quindi prima con cinque colonne; il task dei dettagli aggiunge la prima colonna (interfaccia § 3.9) e aggiorna il test delle intestazioni. La caption [A 14a] cita già il pulsante `Details`: la pagina resta a metà solo tra due task consecutivi.
+  - **Dati:** `ReviewSections` tiene l'array `results` della risposta `done` di `GET /reviews` e lo mostra così com'è, senza altri controlli, come per le altre risposte. Il tipo è `RequirementResult` di `src/review/job.ts`, importato con `import type`, così il codice del server non entra nella pagina.
+  - **Classi CSS** per ciò che l'interfaccia descrive senza nominare una classe: `.result-id` (l'ID tagliato a 3 righe, larghezza 8–24rem), `.col-status`, `.col-score`, `.col-source` (larghezze e allineamento delle colonne, sulle celle di intestazione e del corpo), `.muted` (`None` in `--color-text-muted`). I selettori delle colonne sono `.table .col-…`, perché `.table th, .table td` allinea a sinistra e va superato.
+  - **Fixture dei test esistenti:** `DONE` nei test delle sezioni 3 e 4 restituiva risultati vuoti (`{}`), che una tabella non può mostrare. Il task della tabella la cambia in risultati completi; nessuna asserzione cambia.
 
 #### 8.1.4 Testi decisi con te
 
@@ -254,7 +259,10 @@ L'unica traduzione dei valori *(deciso da te: anche i nomi italiani; `RoD` per r
    a. strumenti di test, token e regole di base, le quattro sezioni, la sezione 1, l'avviso di chiave mancante resa per richiesta, l'avviso sulla memoria;
    b. avanzamento e ricollegamento: `GET /reviews` all'apertura e ogni secondo durante una revisione, i testi degli stati, gli stati vuoti della sezione 4;
    c. caricamento: il selettore della sezione 3, `POST /reviews` con ogni risposta, l'elenco degli errori;
-2. pagina: sezione 4, tabella e dettagli;
+2. pagina: sezione 4, tabella e dettagli; *diviso da Claude il 2026-12-14 in tre (§ 8.1.3):*
+   a. la tabella dei risultati, senza la colonna `Details`;
+   b. la colonna `Details` e il pannello dei dettagli;
+   c. le differenze evidenziate nella riformulazione;
 3. svuota memoria: indirizzo e pulsante;
 4. convertitore: modulo, indirizzo `/convert`, modulo condiviso dei controlli;
 5. pagina: sezione 2.
