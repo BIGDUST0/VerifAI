@@ -171,6 +171,24 @@ describe("startup", () => {
     }, 6000);
   });
 
+  describe("page", () => {
+    it("serves the styled page with the missing key notice", async () => {
+      expect(server.exitCode).toBe(null);
+      const response = await fetch("http://127.0.0.1:3000/", {
+        signal: AbortSignal.timeout(5000),
+      });
+      expect(response.status).toEqual(200);
+      const body = await response.text();
+      expect(body).toContain('<html lang="en"');
+      expect(body).toContain("<title>Requirements Reviewer</title>");
+      expect(body).toContain("The API key is missing: reviews cannot start.");
+      const links = body.match(/<link\b[^>]*>/g) ?? [];
+      expect(links.some((link) =>
+        /\srel="stylesheet"/.test(link) && /\shref="\/_next\/static\/[^"]*\.css"/.test(link)
+      )).toBe(true);
+    }, 6000);
+  });
+
   describe("reviews route", () => {
     const reviewsUrl = "http://127.0.0.1:3000/reviews";
     const localOrigin = "http://localhost:3000";

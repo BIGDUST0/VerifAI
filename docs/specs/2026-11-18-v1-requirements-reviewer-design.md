@@ -524,6 +524,15 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
   - **Perché non ci riguarda:** `exceljs` chiama solo `uuidv4()`, senza buffer, in `lib/xlsx/xform/sheet/cf-ext/cf-rule-ext-xform.js` (formattazione condizionale, in scrittura). Le funzioni vulnerabili non sono mai chiamate. Verificato da Claude il 2026-11-25.
   - **Perché non si corregge:** la correzione proposta da `npm` è tornare a `exceljs` 3.4.0, una versione maggiore indietro, mentre 4.4.0 è l'ultima pubblicata. Forzare `uuid` 11 con `overrides` richiederebbe un task e test sulla scrittura dei file Excel, per un rischio oggi nullo.
   - **Da rivedere:** quando esce una nuova versione di `exceljs`, o se il progetto inizia a chiamare `uuid` direttamente.
+- **Aperto: vulnerabilità di `unzipper`, `archiver` e `glob`** *(rischio accettato, deciso da te il 2026-12-14, dalla review di T-021)*. `npm audit` segnala, oltre a `uuid`, 7 voci nelle dipendenze di `exceljs` 4.4.0, nessuna introdotta dal progetto:
+  - **alta:** `unzipper` 0.10.14, GHSA-2756-j7rr-9464 (Zip Slip: scrittura di file fuori dalla cartella di destinazione quando si estrae un archivio su disco); `exceljs`, perché dipende da `unzipper` e `archiver`;
+  - **moderata:** `glob` 7.2.3, GHSA-c6wh-w8c3-cv3g (un pattern `ignore` assoluto viene ignorato se il percorso contiene parentesi graffe), e chi lo usa: `archiver` 5.3.2, `archiver-utils`, `zip-stream`, `rimraf` 2.7.1.
+  - **Perché non ci riguarda** (verificato da Claude il 2026-12-14):
+    - `exceljs` usa `unzipper` solo nella classe di lettura in streaming `WorkbookReader` (`lib/stream/xlsx/workbook-reader.js`), e anche lì solo `unzip.Parse`, che legge le voci dell'archivio in memoria senza scrivere file. La scrittura su disco vulnerabile è `Extract`, che `exceljs` non chiama;
+    - `archiver` (e con esso `glob`, `archiver-utils`, `zip-stream`) serve solo alla classe di scrittura in streaming `WorkbookWriter`, che aggiunge al file dati in memoria e non cerca file con `glob`. `rimraf` arriva da `fstream`, usato solo da `Extract`;
+    - il codice dell'app (`src/`) non usa né `WorkbookReader` né `WorkbookWriter`: legge e scrive con `workbook.xlsx.load` e `workbook.xlsx.writeBuffer`, che non passano da quelle librerie.
+  - **Perché non si corregge:** l'unica correzione proposta da `npm` è tornare a `exceljs` 1.7.0, tre versioni maggiori indietro. `exceljs` 4.4.0 è l'ultima pubblicata (nessuna nuova versione dal 2024-12-20).
+  - **Da rivedere:** quando esce una nuova versione di `exceljs`, o se il progetto inizia a usare `WorkbookReader`, `WorkbookWriter` o una di queste librerie direttamente.
 
 ## 9 Test attesi
 

@@ -22,7 +22,9 @@
 | T-018 | [Run a review over the validated requirements, with the verdict memory and groups of 10](T-018-review-job.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | IF-004, OPS-003, FUN-026 (no AI call for a stored result), FUN-027 (every valid result stored), FUN-059, FUN-017 (C1–C3 reported); progress count of FUN-018 | T-015 | APPROVED |
 | T-019 | [Upload a requirements file, start one review at a time, and report its state, in request handlers](T-019-review-handlers.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002 (no AI call for a rejected file), FUN-003, FUN-061, FUN-062 (state served), OPS-002 (validation without a key, no review); state served for FUN-018 | T-018 | APPROVED |
 | T-020 | [Serve the review handlers at `/reviews` in the running app](T-020-reviews-route.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002 (V01, V02 through the running app), OPS-002 (through the running app) | T-019 | APPROVED |
-| T-021 | [Lay out the page in four sections, with styles and the missing key notice](T-021-page-foundation.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | OPS-002 (the page shows the missing key and how to set it), FUN-060 | T-020 | IN PROGRESS |
+| T-021 | [Lay out the page in four sections, with styles and the missing key notice](T-021-page-foundation.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | OPS-002 (the page shows the missing key and how to set it), FUN-060 | T-020 | APPROVED |
+| T-022 | [Show the state of the review on load and while it runs](T-022-review-progress.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | FUN-018, FUN-062 | T-021 | APPROVED |
+| T-023 | [Upload a file from section 3 and show every answer of the server](T-023-review-upload.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | FUN-003, OPS-002 (validation without a key), FUN-061 (the refusal shown) | T-022 | APPROVED |
 
 ## V1 plan
 
@@ -44,8 +46,8 @@ The next tasks of V1, in order. Each task file is written only after the task be
 | 6b | T-020: route `src/app/reviews/route.ts` serving the T-019 handlers at `/reviews` with `process.env` and `data/verdict-memory.json`, proven with the app running and no key. FUN-061 and FUN-062 through the running app move to order 9 (spec § 8.8.1, "Test della route") | DEV | FUN-002, OPS-002, through the running app |
 | 7 | Page and converter, `docs/specs/2026-12-13-v1-page-and-converter-design.md` (approved 2026-12-13) with its interface specification `docs/specs/2026-12-13-v1-page-interface-design.md`, in seven tasks: | — | — |
 | 7a | T-021: page foundation: test tooling (jsdom, React Testing Library), tokens and base styles, the four sections, section 1, the missing key notice (page rendered per request), the memory notice | DEV | OPS-002 (notice), FUN-060 |
-| 7a2 | Page, progress and reconnection: `GET /reviews` on load and every second while a review runs, state texts, empty states of section 4 | DEV | FUN-018, FUN-062 |
-| 7a3 | Page, upload: picker of section 3, `POST /reviews` and every response, error list | DEV | FUN-003, OPS-002 (validation without a key) |
+| 7a2 | T-022: page, progress and reconnection: `GET /reviews` on load and every second while a review runs, state texts, empty states of section 4 | DEV | FUN-018, FUN-062 |
+| 7a3 | T-023: page, upload: picker of section 3, `POST /reviews` and every response, error list | DEV | FUN-003, OPS-002 (validation without a key) |
 | 7b | Page, section 4: compact results table, details opened from a row, differences highlighted in the suggested requirement | DEV | FUN-019, FUN-069, FUN-012, FUN-013, FUN-017 |
 | 7c | Clear memory: `DELETE /memory` and the control of section 3 | DEV | FUN-028, FUN-070, OPS-004 |
 | 7d | Converter: module, `POST /convert`, shared `Origin` and size checks moved out of `src/server/reviews.ts` | DEV | FUN-063 to FUN-066, FUN-068 |

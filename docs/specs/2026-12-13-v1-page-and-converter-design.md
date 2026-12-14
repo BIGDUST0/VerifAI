@@ -111,6 +111,20 @@ Una pagina, `src/app/page.tsx`, con le quattro sezioni di § 2 in quell'ordine. 
 - **Avanzamento** (FUN-018): durante una revisione la pagina chiede `GET /reviews` ogni secondo e mostra "processati di totale". Il pulsante di caricamento è disabilitato finché la revisione è in corso.
 - **Ricollegamento** (FUN-062): all'apertura la pagina chiede `GET /reviews` una volta. `running` → mostra l'avanzamento e riprende a chiedere; `done` → mostra i risultati; `failed` → mostra il messaggio della revisione fallita; `none` → niente.
 - **Revisione fallita** (`failed`, spec V1 § 8.8.1): un messaggio che dice che la revisione si è interrotta per un errore interno e si può rilanciare; i verdetti già salvati in memoria non si pagano di nuovo.
+- *Scelte di Claude, 2026-12-14, scrivendo il task dell'avanzamento (T-022). Non cambiano ciò che l'utente vede:*
+  - **Un componente per le sezioni 3 e 4.** Dipendono dallo stesso stato della revisione, quindi sono un solo componente client, `ReviewSections` in `src/app/review-sections.tsx`, con la sola proprietà `missingKey`. `src/app/page.tsx` resta un componente server e le passa solo quel booleano. L'avviso di chiave mancante e l'avviso sulla memoria si spostano dentro il componente, identici.
+  - **Ordine della sezione 3:** titolo, avviso di chiave mancante, selettore (task del caricamento), avviso sulla memoria, zona d'esito `<div id="outcome">`, avanzamento `<div role="status" id="progress">`.
+  - **Una risposta di `GET /reviews` non buona** è una richiesta che fallisce, uno stato HTTP diverso da 200, un corpo che non è JSON, oppure un `state` diverso da `none`, `running`, `done`, `failed`. Vale come la mancanza di risposta (interfaccia § 4.1 e § 4.3).
+  - **Fino al task della tabella**, una revisione `done` con risultati mostra nella sezione 4 solo la nota sopra la tabella [A 12].
+  - **Chiudere la pagina** ferma le richieste: nessuna richiesta parte dopo che il componente è stato rimosso.
+- *Scelte di Claude, 2026-12-14, scrivendo il task del caricamento (T-023). Non cambiano ciò che l'utente vede:*
+  - **Invio:** `fetch("/reviews", { method: "POST", body: file })`, con il `File` scelto come corpo. L'`Origin` lo aggiunge il browser.
+  - **Input svuotato** (interfaccia § 3.4): dopo ogni risposta l'input di file è sostituito da un elemento nuovo, che non ha file in nessun browser.
+  - **Dopo un 409** la pagina chiede subito `GET /reviews` e tratta la risposta come la prima all'apertura (interfaccia § 4.1): `running` avvia l'interrogazione; una risposta non buona mette [A 9a] nella zona d'esito al posto di [T 9.1]. Fino alla risposta il selettore è bloccato, come al controllo iniziale.
+  - **Zona d'esito:** contiene un solo avviso, quello dell'ultimo evento: un caricamento sostituisce l'errore della prima richiesta, e viceversa.
+  - **Focus** (interfaccia § 4.6): riceve il focus il primo `<p>` dell'avviso nella zona d'esito, con `tabindex="-1"`; con 202 lo riceve il `<p>` dell'avanzamento, anch'esso con `tabindex="-1"`.
+  - **Risposta illeggibile:** per 202, 422 e 503 la pagina legge il corpo JSON; se non è JSON mostra [T 9.2] e lo stato della revisione non cambia. Per 403, 409 e 500 decide lo stato HTTP. I campi di un corpo JSON si usano come li definisce spec V1 § 8.8.1, senza altri controlli.
+  - **Stili:** il task aggiunge le regole di `.button`, `.button--primary`, `.picker`, `.table` e `.table-region`. `button--secondary` e `button--danger` arrivano con lo svuota memoria.
 
 #### 8.1.3 Sezione 4: risultati
 

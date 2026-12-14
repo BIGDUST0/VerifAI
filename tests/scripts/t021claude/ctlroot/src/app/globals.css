@@ -1,0 +1,158 @@
+:root {
+  --color-text: #1f2328;
+  --color-text-muted: #59636e;
+  --color-bg: #ffffff;
+  --color-surface-subtle: #f6f8fa;
+  --color-border: #d0d7de;
+  --color-border-strong: #6e7781;
+  --color-accent: #0a58ca;
+  --color-accent-hover: #084298;
+  --color-on-accent: #ffffff;
+  --color-focus: #0a58ca;
+  --red-bg: #ffebe9;
+  --red-text: #82071e;
+  --red-line: #cf222e;
+  --red-line-hover: #a40e26;
+  --yellow-bg: #fff8c5;
+  --yellow-text: #6f4a00;
+  --yellow-line: #bf8700;
+  --green-bg: #dafbe1;
+  --green-text: #116329;
+  --green-line: #1a7f37;
+  --grey-bg: #eaeef2;
+  --grey-text: #424a53;
+  --grey-line: #6e7781;
+  --diff-bg: #ddf4ff;
+  --diff-line: #0a58ca;
+  --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-size-base: 1rem;
+  --font-size-small: 0.875rem;
+  --font-size-h1: 1.5rem;
+  --font-size-h2: 1.25rem;
+  --line-height: 1.5;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius: 0.25rem;
+  --control-height: 2.25rem;
+  --page-max: 72rem;
+  --text-max: 70ch;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+section {
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+}
+
+p {
+  max-width: var(--text-max);
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+.notice {
+  border: 1px solid;
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+}
+
+.notice > :first-child {
+  font-weight: 600;
+}
+
+.notice--error {
+  background: var(--red-bg);
+  border-color: var(--red-line);
+}
+
+.notice--warning {
+  background: var(--yellow-bg);
+  border-color: var(--yellow-line);
+}
+
+.notice--success {
+  background: var(--green-bg);
+  border-color: var(--green-line);
+}
+
+.note {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.data {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 47.99rem) {
+  .page {
+    padding: 0 var(--space-4);
+  }
+}
