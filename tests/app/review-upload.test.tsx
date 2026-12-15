@@ -7,8 +7,19 @@ const NONE = async () => Response.json({ state: "none" });
 const RUN = (processed: number, total: number) => async () => Response.json({
   state: "running", processed, total,
 });
+const PASS = { result: "PASS", finding: null };
+const REVIEW = {
+  A1: PASS, A2: PASS, A3: PASS, A4: PASS, A5: PASS, A6: PASS, A7: PASS, A8: PASS,
+  S1: { result: "PASS", corrections: [] },
+  suggestedRequirements: [], suggestedVerificationMethods: [], methodRationale: null,
+};
+const RESULT = (n: number) => ({
+  row: n + 1, id: "REQ-" + n, text: "The system shall do task " + n + ".", verificationMethods: ["T"],
+  codeChecks: { C1: "PASS", C2: "PASS", C3: "PASS", forbiddenTerms: [] },
+  review: REVIEW, source: "ai", model: "fake-model", notEvaluatedReason: null, score: 100, status: "GREEN",
+});
 const DONE = (n: number) => async () => Response.json({
-  state: "done", processed: n, total: n, results: Array.from({ length: n }, () => ({})),
+  state: "done", processed: n, total: n, results: Array.from({ length: n }, (_, i) => RESULT(i + 1)),
 });
 const REFUSE = () => Promise.reject(new TypeError("fetch failed"));
 const PENDING = () => new Promise<Response>(() => {});

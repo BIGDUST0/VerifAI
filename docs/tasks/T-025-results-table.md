@@ -2,7 +2,8 @@
 
 - **Spec:** `docs/specs/2026-12-13-v1-page-and-converter-design.md` § 8.1.3 (with Claude's choices of 2026-12-14 for T-025), § 8.5 (task 2a); `docs/specs/2026-12-13-v1-page-interface-design.md` § 3.8, § 3.9 (without the `Details` column), § 3.12, § 5.3, § 5.4, § 5.6, § 8.2 (A 11, A 12, A 14a, A 15)
 - **Requirements:** FUN-019 (the table), FUN-017 (NOT EVALUATED shown with no score and with C1–C3)
-- **Depends on:** T-024
+- **Depends on:** T-027
+- **Revision:** 2. Revision 1 was BLOCKED at P2 before any change: one timing test of `tests/template/validate.test.ts` measured 596 ms and, alone, 512 ms against 500 ms. The cause is the way that test measures, not this task: T-027 fixes it first. Only the dependency, P1 and the report line in Files changed.
 
 ## Goal
 
@@ -115,7 +116,7 @@ When the last review is `done` with at least one result, section 4 shows a table
 
 | # | Fact | Check | Expected |
 |---|------|-------|----------|
-| P1 | T-024 is approved | `node -e "console.log(require('fs').readFileSync('docs/tasks/INDEX.md','utf8').split('\n').find(x=>x.includes('(T-024-')).includes('APPROVED'))"` | exit 0; prints `true` |
+| P1 | T-027 is approved | `node -e "console.log(require('fs').readFileSync('docs/tasks/INDEX.md','utf8').split('\n').find(x=>x.includes('(T-027-')).includes('APPROVED'))"` | exit 0; prints `true` |
 | P2 | The suite passes | `npm.cmd test` | exit 0; the Vitest summary reports `Test Files  17 passed (17)` and `Tests  342 passed (342)` |
 | P3 | `src/review/job.ts` exports `RequirementResult` with the fields of the Context | `node -e "const s=require('fs').readFileSync('src/review/job.ts','utf8').split(String.fromCharCode(34)).join('');console.log(['export type RequirementResult = {','  row: number;','  id: string;','  codeChecks: CodeCheckResults;','  review: RequirementReview \| null;','  source: memory \| ai \| null;','  score: number \| null;','  status: GREEN \| YELLOW \| RED \| NOT EVALUATED;'].map(x=>s.includes(x)).join(' '))"` | exit 0; prints `true true true true true true true true` |
 | P4 | Both existing test files have the empty-result `DONE`, the component imports nothing from `../review`, and the new test file does not exist | `node -e "const f=require('fs');const d='results: Array.from({ length: n }, () => ({})),';console.log(f.readFileSync('tests/app/review-sections.test.tsx','utf8').includes(d), f.readFileSync('tests/app/review-upload.test.tsx','utf8').includes(d), f.readFileSync('src/app/review-sections.tsx','utf8').includes('../review'), f.existsSync('tests/app/review-results.test.tsx'))"` | exit 0; prints `true true false false` |
@@ -170,8 +171,8 @@ The task is done when every command gives its expected result.
 
 - **May create:**
   - `tests/app/review-results.test.tsx`
-  - `docs/reports/T-025-report.md`
 - **May change:**
+  - `docs/reports/T-025-report.md`, raising its revision to 2
   - `src/app/review-sections.tsx`
   - `src/app/globals.css`: the rules of the Context CSS table only
   - `tests/app/review-sections.test.tsx`: the `DONE` fixture and the new `PASS`, `REVIEW`, `RESULT` constants only

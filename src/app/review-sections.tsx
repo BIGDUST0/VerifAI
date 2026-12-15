@@ -1,26 +1,37 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { RequirementResult } from "../review/job";
 import { TEMPLATE_COLUMNS, TEMPLATE_VERSION } from "../template/definition";
 import type { ValidationError } from "../template/validate";
 
 type RunningReview = { state: "running"; processed: number; total: number };
+type FinishedReview = { state: "done"; total: number; results: RequirementResult[] };
 
 type ReviewAnswer =
   | { state: "none" | "failed" }
   | RunningReview
-  | { state: "done"; total: number; results: unknown[] };
+  | FinishedReview;
 
 type ReviewView =
   | { state: "loading" | "unavailable" | "none" | "failed" | "lost" }
   | (RunningReview & { retrying: boolean })
-  | { state: "done"; total: number; hasResults: boolean };
+  | FinishedReview;
 
 type UploadNotice =
   | { kind: "warning" | "error"; text: string }
   | { kind: "invalid"; errors: ValidationError[]; errorCount: number };
 
 type UploadAnswer = UploadNotice | { kind: "started"; total: number } | { kind: "conflict" };
+
+const statusColors = {
+  GREEN: "green",
+  YELLOW: "yellow",
+  RED: "red",
+  "NOT EVALUATED": "grey",
+};
+const codeCheckOrder = ["C1", "C2", "C3"] as const;
+const reviewCheckOrder = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "S1"] as const;
 
 const noResponse = {
   kind: "error",
@@ -155,7 +166,7 @@ export function ReviewSections({ missingKey }: { missingKey: boolean }) {
           shown = { ...answer, retrying: false };
           break;
         case "done":
-          shown = { state: "done", total: answer.total, hasResults: answer.results.length > 0 };
+          shown = { state: "done", total: answer.total, results: answer.results };
           break;
         case "none":
           shown = { state: shown.state === "running" ? "lost" : "none" };
@@ -243,7 +254,7 @@ export function ReviewSections({ missingKey }: { missingKey: boolean }) {
       resultsNote = "The results appear here when the review ends.";
       break;
     case "done":
-      resultsNote = review.hasResults
+      resultsNote = review.results.length > 0
         ? "Results of the last review since the application started."
         : "The last review had no requirements.";
       break;
@@ -356,6 +367,43 @@ export function ReviewSections({ missingKey }: { missingKey: boolean }) {
       <section aria-labelledby="s4">
         <h2 id="s4">4. Results</h2>
         {resultsNote && <p className="note">{resultsNote}</p>}
+        {review.state === "done" && review.results.length > 0 && (
+          <div className="table-region" role="region" aria-label="Results table" tabIndex={0}>
+            <table className="table">
+              <caption className="visually-hidden">
+                Review results, one row per requirement. Use the Details button of a row to show its details.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col" className="col-status">Status</th>
+                  <th scope="col" className="col-score">Score (%)</th>
+                  <th scope="col">Failed checks</th>
+                  <th scope="col" className="col-source">Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                {review.results.map(({ row, id, status, score, codeChecks, review: evaluation, source }) => {
+                  const failedCodeChecks = codeCheckOrder.filter((check) => codeChecks[check] === "FAIL");
+                  const failedReviewChecks = status === "NOT EVALUATED"
+                    ? []
+                    : reviewCheckOrder.filter((check) => evaluation?.[check].result === "FAIL");
+                  const failedChecks = [...failedCodeChecks, ...failedReviewChecks].join(", ");
+
+                  return (
+                    <tr key={row}>
+                      <th scope="row"><span className="data result-id">{id}</span></th>
+                      <td className="col-status"><span className={`badge badge--${statusColors[status]}`}>{status}</span></td>
+                      <td className="col-score">{score}</td>
+                      <td>{failedChecks || <span className="muted">None</span>}</td>
+                      <td className="col-source">{source === "ai" ? "AI" : source}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </>
   );

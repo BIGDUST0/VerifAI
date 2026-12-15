@@ -26,8 +26,9 @@
 | T-022 | [Show the state of the review on load and while it runs](T-022-review-progress.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | FUN-018, FUN-062 | T-021 | APPROVED |
 | T-023 | [Upload a file from section 3 and show every answer of the server](T-023-review-upload.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | FUN-003, OPS-002 (validation without a key), FUN-061 (the refusal shown) | T-022 | APPROVED |
 | T-024 | [Retry the rename of the verdict memory file when Windows reports it locked](T-024-memory-rename-retry.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-027 | T-023 | APPROVED |
-| T-025 | [Show the results of the last review in a table in section 4](T-025-results-table.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | FUN-019 (the table), FUN-017 (NOT EVALUATED shown with no score and with C1–C3) | T-024 | IN PROGRESS |
+| T-025 | [Show the results of the last review in a table in section 4](T-025-results-table.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | FUN-019 (the table), FUN-017 (NOT EVALUATED shown with no score and with C1–C3) | T-027 | APPROVED |
 | T-026 | [Update the Software User Manual to Baseline T-024](T-026-sum-baseline-t024.md) | DOC | 2026-11-18-ecss-documentation-design.md | none | T-024 | APPROVED |
+| T-027 | [Measure the call limits of the validation tests on the fastest of three calls](T-027-fastest-of-three.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002 | T-026 | APPROVED |
 
 ## V1 plan
 
@@ -53,6 +54,7 @@ The next tasks of V1, in order. Each task file is written only after the task be
 | 7a3 | T-023: page, upload: picker of section 3, `POST /reviews` and every response, error list | DEV | FUN-003, OPS-002 (validation without a key) |
 | 7a4 | T-024: retry the rename of `data/verdict-memory.json` on `EPERM`, `EACCES`, `EBUSY` (defect found in the T-023 review, decided by the human partner on 2026-12-14). It is the 21st `DEV` task: documentation batch 3 follows its approval, before T-025 | DEV | FUN-027 |
 | 7a5 | Documentation batch 3: DDF, DJF, TR updated by Claude on 2026-12-14 to Baseline T-024; SUM by T-026. Closed 2026-12-14 | DOC | — |
+| 7a6 | T-027: the eight call limits of `tests/template/validate.test.ts` apply to the fastest of three calls (T-025 BLOCKED on 2026-12-15 by a timing test, spec V1 § 8.10). It comes before T-025. Approved 2026-12-15 | DEV | FUN-002 |
 | 7b | Page, section 4, split on 2026-12-14 in three (page spec § 8.1.3): | — | — |
 | 7b1 | T-025: results table without the `Details` column | DEV | FUN-019 (the table), FUN-017 |
 | 7b2 | `Details` column and details panel | DEV | FUN-019 (the details), FUN-012, FUN-013 |

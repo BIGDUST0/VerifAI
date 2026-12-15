@@ -190,4 +190,69 @@ describe("globals.css", () => {
       for (const declaration of declarations) expect(block, selector).toContain(declaration);
     }
   });
+
+  it("defines the results rules", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const [base] = css.split("@media");
+    const rules: [string, string[]][] = [
+      [".badge", [
+        "display: inline-block;",
+        "padding: 0.125rem var(--space-2);",
+        "border: 1px solid;",
+        "border-radius: var(--radius);",
+        "font-size: var(--font-size-small);",
+        "font-weight: 600;",
+        "white-space: nowrap;",
+      ]],
+      [".badge--red", [
+        "background: var(--red-bg);",
+        "color: var(--red-text);",
+        "border-color: var(--red-line);",
+      ]],
+      [".badge--yellow", [
+        "background: var(--yellow-bg);",
+        "color: var(--yellow-text);",
+        "border-color: var(--yellow-line);",
+      ]],
+      [".badge--green", [
+        "background: var(--green-bg);",
+        "color: var(--green-text);",
+        "border-color: var(--green-line);",
+      ]],
+      [".badge--grey", [
+        "background: var(--grey-bg);",
+        "color: var(--grey-text);",
+        "border-color: var(--grey-line);",
+      ]],
+      [".result-id", [
+        "display: -webkit-box;",
+        "-webkit-box-orient: vertical;",
+        "-webkit-line-clamp: 3;",
+        "line-clamp: 3;",
+        "overflow: hidden;",
+        "min-width: 8rem;",
+        "max-width: 24rem;",
+      ]],
+      [".table .col-status", [
+        "width: 10rem;",
+        "white-space: nowrap;",
+      ]],
+      [".table .col-score", [
+        "width: 6rem;",
+        "text-align: right;",
+        "font-variant-numeric: tabular-nums;",
+      ]],
+      [".table .col-source", [
+        "width: 6rem;",
+      ]],
+      [".muted", [
+        "color: var(--color-text-muted);",
+      ]],
+    ];
+    for (const [selector, declarations] of rules) {
+      const block = ruleBlock(base, selector);
+      expect(block, selector).toBeDefined();
+      for (const declaration of declarations) expect(block, selector).toContain(declaration);
+    }
+  });
 });

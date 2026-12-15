@@ -491,6 +491,10 @@ Stima, da misurare: pochi dollari e alcuni minuti per 200 requisiti. Nessun requ
     - AC14 ha superato i suoi 2000 ms e AC29 i 5000 ms predefiniti.
 
     Alzare anche questi limiti toglierebbe ai test la capacità di rilevare le regressioni, quindi non si alzano. Questo spiega anche il fallimento di AC23 nella review di T-008, avvenuto con il disco e la CPU occupati da un comando di Claude.
+  - **Misura dei limiti sulla chiamata** *(scelta di Claude, aggiunta il 2026-12-15 dopo il BLOCKED di T-025; non cambia ciò che l'utente vede)*. Gli otto test che limitano la durata di `validateUpload` (T-005 AC21 e da AC23 ad AC28, e quello di T-013 sulla colonna `Traceability`) chiamano la funzione tre volte sullo stesso file. Tutti e tre i risultati devono essere quelli attesi, e il limite vale per la chiamata più veloce. I limiti restano 500 e 1000 ms.
+    - Perché: una sola misura dipende da ciò che il PC fa in quell'istante. È il quarto falso allarme dopo PB-8 e quelli di T-008 e T-026: Codex ha misurato 596 e 512 ms per AC28 contro 500. Lo stesso giorno, con lo stesso codice, Claude ha visto passare il file tre volte su tre e la suite completa.
+    - Misurato il 2026-12-15 (`tests/scripts/t025claude/measure-calls.cjs`), AC28 con 8 processi occupati: chiamate singole da 352 a 1428 ms, 3 su 9 oltre il limite; la più veloce di ogni gruppo di tre da 352 a 430 ms.
+    - La capacità di rilevare le regressioni resta: con un validatore senza cache e senza uscita anticipata (`tests/scripts/t025claude/dry-run.cjs`) la più veloce di tre dura da 4,2 a 6,4 s nei test da AC23 ad AC26, che falliscono.
 
 ### 8.11 Da coprire nei task successivi
 
