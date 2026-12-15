@@ -29,6 +29,9 @@
 | T-025 | [Show the results of the last review in a table in section 4](T-025-results-table.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | FUN-019 (the table), FUN-017 (NOT EVALUATED shown with no score and with C1–C3) | T-027 | APPROVED |
 | T-026 | [Update the Software User Manual to Baseline T-024](T-026-sum-baseline-t024.md) | DOC | 2026-11-18-ecss-documentation-design.md | none | T-024 | APPROVED |
 | T-027 | [Measure the call limits of the validation tests on the fastest of three calls](T-027-fastest-of-three.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002 | T-026 | APPROVED |
+| T-028 | [Open the details of a requirement from its row in the results table](T-028-details-panel.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | FUN-019 (the details), FUN-012, FUN-013 | T-025 | APPROVED |
+| T-029 | [Separate the upload outcome from the review progress in section 3](T-029-notice-spacing.md) | DEV | 2026-12-13-v1-page-interface-design.md | FUN-003 | T-028 | IN PROGRESS |
+| T-030 | [Highlight the new words of a suggested requirement](T-030-highlight-changes.md) | DEV | 2026-12-13-v1-page-interface-design.md | FUN-069 | T-029 | TODO |
 
 ## V1 plan
 
@@ -57,8 +60,9 @@ The next tasks of V1, in order. Each task file is written only after the task be
 | 7a6 | T-027: the eight call limits of `tests/template/validate.test.ts` apply to the fastest of three calls (T-025 BLOCKED on 2026-12-15 by a timing test, spec V1 § 8.10). It comes before T-025. Approved 2026-12-15 | DEV | FUN-002 |
 | 7b | Page, section 4, split on 2026-12-14 in three (page spec § 8.1.3): | — | — |
 | 7b1 | T-025: results table without the `Details` column | DEV | FUN-019 (the table), FUN-017 |
-| 7b2 | `Details` column and details panel | DEV | FUN-019 (the details), FUN-012, FUN-013 |
-| 7b3 | Differences highlighted in the suggested requirement | DEV | FUN-069 |
+| 7b2 | T-028: `Details` column and details panel, with the table width of interface § 2.2 | DEV | FUN-019 (the details), FUN-012, FUN-013 |
+| 7b2a | T-029: space between the two notices of section 3 (decided by the human partner on 2026-12-15) | DEV | FUN-003 |
+| 7b3 | T-030 (written on 2026-12-15 together with T-029, at the human partner's request): differences highlighted in the suggested requirement | DEV | FUN-069 |
 | 7c | Clear memory: `DELETE /memory` and the control of section 3 | DEV | FUN-028, FUN-070, OPS-004 |
 | 7d | Converter: module, `POST /convert`, shared `Origin` and size checks moved out of `src/server/reviews.ts` | DEV | FUN-063 to FUN-066, FUN-068 |
 | 7e | Page, section 2: convert your file | DEV | FUN-067, FUN-068 |

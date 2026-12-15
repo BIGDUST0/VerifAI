@@ -104,7 +104,7 @@ function bodyRows() {
 function cells() {
   return bodyRows().map((row) => [
     row.querySelector("th")?.textContent,
-    ...Array.from(row.querySelectorAll("td"), (cell) => cell.textContent),
+    ...Array.from(row.querySelectorAll("td:not(.col-details)"), (cell) => cell.textContent),
   ]);
 }
 
@@ -135,15 +135,16 @@ describe("review results", () => {
     expect(caption?.textContent).toBe("Review results, one row per requirement. Use the Details button of a row to show its details.");
     expect(caption?.classList.contains("visually-hidden")).toBe(true);
     expect(Array.from(tables[0].querySelectorAll("th[scope=col]"), (header) => header.textContent))
-      .toEqual(["ID", "Status", "Score (%)", "Failed checks", "Source"]);
+      .toEqual(["Details", "ID", "Status", "Score (%)", "Failed checks", "Source"]);
     expect(cells()).toEqual([
       ["REQ-1", "GREEN", "100", "None", "AI"],
       ["REQ-2", "RED", "42", "C1, C2, A1, A3, A7, S1", "memory"],
       ["REQ-3", "NOT EVALUATED", "", "C2, C3", ""],
     ]);
     for (const row of bodyRows()) {
-      expect(row.firstElementChild?.tagName).toBe("TH");
-      expect(row.firstElementChild?.getAttribute("scope")).toBe("row");
+      expect(row.children[0].className).toBe("col-details");
+      expect(row.children[1].tagName).toBe("TH");
+      expect(row.children[1].getAttribute("scope")).toBe("row");
     }
   });
 
@@ -153,7 +154,7 @@ describe("review results", () => {
     await show();
 
     const badges = bodyRows().map((row) => {
-      const status = row.children[1];
+      const status = row.children[2];
       expect(status.children).toHaveLength(1);
       const badge = status.children[0];
       expect(badge.tagName).toBe("SPAN");
@@ -172,7 +173,7 @@ describe("review results", () => {
     answers(FINISHED([RED_MEMORY, YELLOW_AI, NOT_EVALUATED, NOT_EVALUATED_CLEAN, GREEN_AI]));
     await show();
 
-    const failed = bodyRows().map((row) => row.children[3]);
+    const failed = bodyRows().map((row) => row.children[4]);
     expect(failed.map((cell) => cell.textContent)).toEqual(["C1, C2, A1, A3, A7, S1", "A5", "C2, C3", "None", "None"]);
     for (const cell of failed.slice(0, 3)) {
       expect(cell.children).toHaveLength(0);
@@ -191,7 +192,7 @@ describe("review results", () => {
 
     const headers = Array.from(region()?.querySelectorAll("thead th") ?? []);
     expect(headers.map((header) => [header.textContent, header.className])).toEqual([
-      ["ID", ""], ["Status", "col-status"], ["Score (%)", "col-score"], ["Failed checks", ""], ["Source", "col-source"],
+      ["Details", "col-details"], ["ID", ""], ["Status", "col-status"], ["Score (%)", "col-score"], ["Failed checks", ""], ["Source", "col-source"],
     ]);
     const row = bodyRows()[0];
     const id = row.querySelector("th");
@@ -201,7 +202,7 @@ describe("review results", () => {
     expect(value.className).toBe("data result-id");
     expect(value.textContent).toBe("REQ-4");
     expect(Array.from(row.querySelectorAll("td"), (cell) => cell.className))
-      .toEqual(["col-status", "col-score", "", "col-source"]);
+      .toEqual(["col-details", "col-status", "col-score", "", "col-source"]);
   });
 
   it("shows the values from the file as text", async () => {

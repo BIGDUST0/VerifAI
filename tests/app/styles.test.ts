@@ -255,4 +255,72 @@ describe("globals.css", () => {
       for (const declaration of declarations) expect(block, selector).toContain(declaration);
     }
   });
+
+  it("defines the details rules", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const [base, mobile] = css.split("@media (max-width: 47.99rem)");
+    expect(ruleBlock(base, ".table")).toContain("width: 100%;");
+    const rules: [string, string[]][] = [
+      [".table .col-details", [
+        "width: 2.5rem;",
+      ]],
+      [".table .row--open", [
+        "background: var(--color-surface-subtle);",
+      ]],
+      [".table .details-cell", [
+        "padding: 0;",
+      ]],
+      [".details-button", [
+        "width: 2rem;",
+        "height: 2rem;",
+        "padding: 0;",
+        "border: 1px solid var(--color-border-strong);",
+        "border-radius: var(--radius);",
+        "background: transparent;",
+        "color: var(--color-text);",
+        "font-family: inherit;",
+        "font-size: var(--font-size-base);",
+      ]],
+      [".details-button:hover", [
+        "background: var(--color-surface-subtle);",
+      ]],
+      [".details", [
+        "display: grid;",
+        "grid-template-columns: 14rem minmax(0, 1fr);",
+        "gap: var(--space-2) var(--space-4);",
+        "margin: 0;",
+        "padding: var(--space-3) var(--space-4);",
+      ]],
+      [".details dt", [
+        "font-weight: 600;",
+      ]],
+      [".details dd", [
+        "margin: 0;",
+        "max-width: 80ch;",
+      ]],
+      [".details ul", [
+        "margin: 0;",
+        "padding: 0;",
+        "list-style: none;",
+      ]],
+    ];
+    for (const [selector, declarations] of rules) {
+      const block = ruleBlock(base, selector);
+      expect(block, selector).toBeDefined();
+      for (const declaration of declarations) expect(block, selector).toContain(declaration);
+    }
+
+    const openingBrace = mobile.search(/\S/);
+    expect(mobile[openingBrace]).toBe("{");
+    let depth = 1;
+    let end = openingBrace + 1;
+    for (; end < mobile.length && depth > 0; end++) {
+      if (mobile[end] === "{") depth++;
+      if (mobile[end] === "}") depth--;
+    }
+    expect(depth).toBe(0);
+    const mobileBlock = mobile.slice(openingBrace + 1, end - 1);
+    expect(ruleBlock(mobileBlock, ".table")).toContain("min-width: 40rem;");
+    expect(ruleBlock(mobileBlock, ".details")).toContain("grid-template-columns: minmax(0, 1fr);");
+  });
 });

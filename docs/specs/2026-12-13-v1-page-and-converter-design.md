@@ -138,6 +138,18 @@ Una tabella compatta, una riga per requisito, nell'ordine del file *(scelta di C
   - **Dati:** `ReviewSections` tiene l'array `results` della risposta `done` di `GET /reviews` e lo mostra così com'è, senza altri controlli, come per le altre risposte. Il tipo è `RequirementResult` di `src/review/job.ts`, importato con `import type`, così il codice del server non entra nella pagina.
   - **Classi CSS** per ciò che l'interfaccia descrive senza nominare una classe: `.result-id` (l'ID tagliato a 3 righe, larghezza 8–24rem), `.col-status`, `.col-score`, `.col-source` (larghezze e allineamento delle colonne, sulle celle di intestazione e del corpo), `.muted` (`None` in `--color-text-muted`). I selettori delle colonne sono `.table .col-…`, perché `.table th, .table td` allinea a sinistra e va superato.
   - **Fixture dei test esistenti:** `DONE` nei test delle sezioni 3 e 4 restituiva risultati vuoti (`{}`), che una tabella non può mostrare. Il task della tabella la cambia in risultati completi; nessuna asserzione cambia.
+- *Scelte di Claude, 2026-12-15, scrivendo il task dei dettagli (T-028). Non aggiungono nulla a ciò che l'interfaccia già descrive:*
+  - **Un file per il pannello:** `src/app/result-details.tsx`. La lista dei controlli falliti si calcola in un solo posto, usato dalla cella e dal pannello, così non possono divergere.
+  - **Righe aperte:** ogni risposta `done` di `GET /reviews` chiude tutte le righe, anche quando si era già in `done` (succede dopo un 409). Un caricamento rifiutato le lascia come sono, perché i risultati non cambiano.
+  - **Nota [A 16]** (`Highlighted words are new or changed…`): arriva con il task delle differenze evidenziate. Prima non ci sarebbero parole evidenziate e la nota direbbe il falso.
+  - **Classe `.data`:** su ogni testo libero del file o dell'AI; dentro una riga che contiene anche testo dell'app, in un `<bdi class="data">` tutto suo. I termini vietati e le lettere dei metodi vengono da elenchi fissi dell'app e non ne hanno bisogno.
+  - **Marcatura:** `Failed checks` è un `<ul>`; `Suggested requirement` ha un `<div>` per testo.
+  - **Classi CSS** per ciò che l'interfaccia descrive senza nominare una classe: `.col-details`, `.details-button`, `.details-cell` (senza padding: quello del pannello è di `.details`), `.row--open`.
+  - **Larghezza delle tabelle** (interfaccia § 2.2: 100%, minimo 40rem sotto 48rem): Claude l'aveva omessa nei task T-023 e T-025, che quindi sono stati approvati senza. La aggiunge questo task, perché senza di essa aprire un pannello allarga la tabella. Vale anche per la tabella degli errori.
+- *Scelte di Claude, 2026-12-15, scrivendo il task delle parole evidenziate (T-030):*
+  - **Un modulo a parte per il confronto:** `src/app/word-diff.ts`, una funzione che divide il testo suggerito in parti uguali e cambiate. Si prova da sola, senza la pagina. Nessuna libreria: la regola è di poche righe.
+  - **La nota [A 16]** è un `<p class="note">` in testa al campo `Suggested requirement`. C'è sempre quando c'è il campo, anche se nessuna parola è evidenziata (per esempio quando il suggerimento toglie soltanto parole).
+  - **Tempo:** un requisito di 2000 caratteri ha al massimo 1000 parole. Confrontarle con un suggerimento di 1000 parole richiede circa 25 ms su questo PC, con uno di 10 000 circa 210 ms; non serve altro.
 
 #### 8.1.4 Testi decisi con te
 

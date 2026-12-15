@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RequirementResult } from "../review/job";
 import { TEMPLATE_COLUMNS, TEMPLATE_VERSION } from "../template/definition";
 import type { ValidationError } from "../template/validate";
+import { getFailedChecks, ResultDetails } from "./result-details";
 
 type RunningReview = { state: "running"; processed: number; total: number };
 type FinishedReview = { state: "done"; total: number; results: RequirementResult[] };
@@ -30,8 +31,6 @@ const statusColors = {
   RED: "red",
   "NOT EVALUATED": "grey",
 };
-const codeCheckOrder = ["C1", "C2", "C3"] as const;
-const reviewCheckOrder = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "S1"] as const;
 
 const noResponse = {
   kind: "error",
@@ -125,6 +124,7 @@ function Notice({ kind, children, focusable = false }: {
 
 export function ReviewSections({ missingKey }: { missingKey: boolean }) {
   const [review, setReview] = useState<ReviewView>({ state: "loading" });
+  const [openRows, setOpenRows] = useState(() => new Set<number>());
   const [outcome, setOutcome] = useState<UploadNotice | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [inputVersion, setInputVersion] = useState(0);
@@ -167,6 +167,7 @@ export function ReviewSections({ missingKey }: { missingKey: boolean }) {
           break;
         case "done":
           shown = { state: "done", total: answer.total, results: answer.results };
+          setOpenRows(new Set());
           break;
         case "none":
           shown = { state: shown.state === "running" ? "lost" : "none" };
@@ -375,6 +376,7 @@ export function ReviewSections({ missingKey }: { missingKey: boolean }) {
               </caption>
               <thead>
                 <tr>
+                  <th scope="col" className="col-details"><span className="visually-hidden">Details</span></th>
                   <th scope="col">ID</th>
                   <th scope="col" className="col-status">Status</th>
                   <th scope="col" className="col-score">Score (%)</th>
@@ -383,21 +385,39 @@ export function ReviewSections({ missingKey }: { missingKey: boolean }) {
                 </tr>
               </thead>
               <tbody>
-                {review.results.map(({ row, id, status, score, codeChecks, review: evaluation, source }) => {
-                  const failedCodeChecks = codeCheckOrder.filter((check) => codeChecks[check] === "FAIL");
-                  const failedReviewChecks = status === "NOT EVALUATED"
-                    ? []
-                    : reviewCheckOrder.filter((check) => evaluation?.[check].result === "FAIL");
-                  const failedChecks = [...failedCodeChecks, ...failedReviewChecks].join(", ");
+                {review.results.map((result) => {
+                  const { row, id, status, score, source } = result;
+                  const failedChecks = getFailedChecks(result);
+                  const isOpen = openRows.has(row);
 
                   return (
-                    <tr key={row}>
-                      <th scope="row"><span className="data result-id">{id}</span></th>
-                      <td className="col-status"><span className={`badge badge--${statusColors[status]}`}>{status}</span></td>
-                      <td className="col-score">{score}</td>
-                      <td>{failedChecks || <span className="muted">None</span>}</td>
-                      <td className="col-source">{source === "ai" ? "AI" : source}</td>
-                    </tr>
+                    <Fragment key={row}>
+                      <tr className={isOpen ? "row--open" : undefined}>
+                        <td className="col-details">
+                          <button
+                            type="button"
+                            className="details-button"
+                            aria-expanded={isOpen}
+                            aria-controls={"details-" + row}
+                            onClick={() => setOpenRows((current) => {
+                              const next = new Set(current);
+                              if (next.has(row)) next.delete(row);
+                              else next.add(row);
+                              return next;
+                            })}
+                          >
+                            <span aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
+                            <span className="visually-hidden">Details</span>
+                          </button>
+                        </td>
+                        <th scope="row"><span className="data result-id">{id}</span></th>
+                        <td className="col-status"><span className={`badge badge--${statusColors[status]}`}>{status}</span></td>
+                        <td className="col-score">{score}</td>
+                        <td>{failedChecks.join(", ") || <span className="muted">None</span>}</td>
+                        <td className="col-source">{source === "ai" ? "AI" : source}</td>
+                      </tr>
+                      {isOpen && <ResultDetails result={result} failedChecks={failedChecks} />}
+                    </Fragment>
                   );
                 })}
               </tbody>

@@ -185,6 +185,7 @@ Nomi delle classi CSS: una parola per il componente, `--` per la variante (`butt
 
 - Il tipo di avviso è detto dal testo stesso; il colore lo accompagna (§ 5.3). Nessuna icona.
 - Dentro un avviso non si usa `--color-text-muted`.
+- **Spazio tra due avvisi** *(deciso dal partner umano il 2026-12-15; la misura è una scelta di Claude)*: nella sezione 3 l'avviso dell'esito del caricamento (`#outcome`) e quello sotto, dell'avanzamento, sono separati da `--space-4` (1rem), così si leggono come due riquadri distinti.
 
 ### 3.6 Nota (`.note`)
 
@@ -260,6 +261,8 @@ Nomi delle classi CSS: una parola per il componente, `--` per la variante (`butt
 
 - **Unità:** la parola. Una parola è una sequenza massima di caratteri che non sono spazi bianchi; la punteggiatura attaccata fa parte della parola (`s.` e `s` sono parole diverse). Il confronto è esatto: maiuscole e minuscole contano.
 - **Regola:** per ogni testo suggerito si calcola la sottosequenza comune più lunga di parole tra il testo originale (campo `Requirement`) e quel testo. Le parole del testo suggerito che non ne fanno parte sono evidenziate. Le parole tolte dall'originale non si mostrano: l'originale è subito sopra.
+- **Più sottosequenze ugualmente lunghe** *(scelta di Claude, 2026-12-15)*: si scorrono le parole del testo suggerito dalla prima all'ultima, e una parola si tiene quando almeno una delle sottosequenze più lunghe la contiene insieme a tutte quelle già tenute. Così il risultato è uno solo. Esempio: originale `a b`, suggerito `b a` → evidenziata `a`.
+- **Spazio bianco** *(scelta di Claude, 2026-12-15)*: i caratteri di `\s` in JavaScript, compreso lo spazio unificatore.
 - **Requisito diviso** (A3 `FAIL`): ogni testo suggerito si confronta con l'intero originale. Il prefisso `{id}.{n} ` non è mai evidenziato.
 - **Spazi:** quelli del testo suggerito restano come sono, compresi gli a capo; non sono mai evidenziati.
 - **Anatomia:** ogni gruppo di parole evidenziate consecutive (con gli spazi tra loro) è un solo `<ins class="diff">`, inserito come nodo di testo di React (§ 5.4).
