@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import type { RequirementResult } from "../review/job";
+import { diffWords } from "./word-diff";
 
 const codeCheckOrder = ["C1", "C2", "C3"] as const;
 const reviewCheckOrder = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "S1"] as const;
@@ -81,6 +82,7 @@ export function ResultDetails({ result, failedChecks }: {
             <>
               <dt>Suggested requirement</dt>
               <dd>
+                <p className="note">Highlighted words are new or changed compared with the original requirement.</p>
                 {review.suggestedRequirements.map((suggestion, index) => (
                   <div key={index}>
                     {review.A3.result === "FAIL" && (
@@ -89,7 +91,11 @@ export function ResultDetails({ result, failedChecks }: {
                         {"." + (index + 1) + " "}
                       </>
                     )}
-                    <bdi className="data">{suggestion}</bdi>
+                    <bdi className="data">
+                      {diffWords(text, suggestion).map((part, partIndex) => (
+                        part.changed ? <ins className="diff" key={partIndex}>{part.text}</ins> : part.text
+                      ))}
+                    </bdi>
                   </div>
                 ))}
               </dd>

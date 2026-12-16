@@ -323,4 +323,30 @@ describe("globals.css", () => {
     expect(ruleBlock(mobileBlock, ".table")).toContain("min-width: 40rem;");
     expect(ruleBlock(mobileBlock, ".details")).toContain("grid-template-columns: minmax(0, 1fr);");
   });
+
+  it("defines the difference rules", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const [base] = css.split("@media");
+    const rules: [string, string[]][] = [
+      [".details .note", ["margin: 0 0 var(--space-1);"]],
+      [".diff", [
+        "background: var(--diff-bg);",
+        "text-decoration: none;",
+        "border-bottom: 2px solid var(--diff-line);",
+      ]],
+    ];
+    for (const [selector, declarations] of rules) {
+      const block = ruleBlock(base, selector);
+      expect(block, selector).toBeDefined();
+      for (const declaration of declarations) expect(block, selector).toContain(declaration);
+    }
+  });
+
+  it("separates the upload outcome from the progress", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const [base] = css.split("@media");
+    const outcomeNotice = ruleBlock(base, "#outcome .notice");
+    expect(outcomeNotice).toBeDefined();
+    expect(outcomeNotice).toContain("margin-bottom: var(--space-4);");
+  });
 });

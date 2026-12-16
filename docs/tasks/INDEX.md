@@ -30,8 +30,8 @@
 | T-026 | [Update the Software User Manual to Baseline T-024](T-026-sum-baseline-t024.md) | DOC | 2026-11-18-ecss-documentation-design.md | none | T-024 | APPROVED |
 | T-027 | [Measure the call limits of the validation tests on the fastest of three calls](T-027-fastest-of-three.md) | DEV | 2026-11-18-v1-requirements-reviewer-design.md | FUN-002 | T-026 | APPROVED |
 | T-028 | [Open the details of a requirement from its row in the results table](T-028-details-panel.md) | DEV | 2026-12-13-v1-page-and-converter-design.md | FUN-019 (the details), FUN-012, FUN-013 | T-025 | APPROVED |
-| T-029 | [Separate the upload outcome from the review progress in section 3](T-029-notice-spacing.md) | DEV | 2026-12-13-v1-page-interface-design.md | FUN-003 | T-028 | IN PROGRESS |
-| T-030 | [Highlight the new words of a suggested requirement](T-030-highlight-changes.md) | DEV | 2026-12-13-v1-page-interface-design.md | FUN-069 | T-029 | TODO |
+| T-029 | [Separate the upload outcome from the review progress in section 3](T-029-notice-spacing.md) | DEV | 2026-12-13-v1-page-interface-design.md | FUN-003 | T-028 | APPROVED |
+| T-030 | [Highlight the new words of a suggested requirement](T-030-highlight-changes.md) | DEV | 2026-12-13-v1-page-interface-design.md | FUN-069 | T-029 | APPROVED |
 
 ## V1 plan
 

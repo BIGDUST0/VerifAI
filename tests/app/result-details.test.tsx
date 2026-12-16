@@ -96,6 +96,12 @@ function bodyRows() {
 const buttons = () => within(region()!).getAllByRole("button", { name: "Details" });
 const panel = (row: number) => document.getElementById("details-" + row);
 
+function suggestion(row: number) {
+  const term = Array.from(panel(row)!.querySelectorAll("dt"))
+    .find((element) => element.textContent === "Suggested requirement");
+  return term!.nextElementSibling!;
+}
+
 function fields(row: number) {
   return Array.from(panel(row)!.querySelectorAll("dt"), (term) => {
     const description = term.nextElementSibling!;
@@ -189,7 +195,9 @@ describe("result details", () => {
       ["Suggested verification method", "T, A"],
       ["Method rationale", "A test shows the time."],
     ]);
-    expect(panel(2)!.querySelector("p")).toBeNull();
+    expect(Array.from(panel(2)!.querySelectorAll("p"), (note) => note.textContent)).toEqual([
+      "Highlighted words are new or changed compared with the original requirement.",
+    ]);
   });
 
   it("shows one suggested requirement without a prefix", async () => {
@@ -205,6 +213,79 @@ describe("result details", () => {
       ["Suggested requirement", "The system shall stop within 2 s."],
       ["Declared verification method", "T, A"],
     ]);
+  });
+
+  it("highlights the new words of a suggested requirement", async () => {
+    vi.useFakeTimers();
+    answers(FINISHED([{
+      ...SINGLE,
+      text: "The system shall be user-friendly.",
+      review: {
+        ...SINGLE.review,
+        suggestedRequirements: ["The system shall display every error message within 2 s."],
+      },
+    }]));
+    await show();
+    fireEvent.click(buttons()[0]);
+
+    const children = Array.from(suggestion(3).children);
+    expect(children.map((element) => element.tagName)).toEqual(["P", "DIV"]);
+    const [note, line] = children;
+    expect(note.className).toBe("note");
+    expect(note.textContent).toBe("Highlighted words are new or changed compared with the original requirement.");
+    expect(line.childNodes).toHaveLength(1);
+    const text = line.children[0];
+    expect(text.tagName).toBe("BDI");
+    expect(text.className).toBe("data");
+    expect(Array.from(text.childNodes, (node) => [node.nodeName, node.textContent])).toEqual([
+      ["#text", "The system shall "],
+      ["INS", "display every error message within 2 s."],
+    ]);
+    expect(text.children[0].className).toBe("diff");
+  });
+
+  it("compares each part of a split requirement with the whole original", async () => {
+    vi.useFakeTimers();
+    answers(FINISHED([{
+      ...SPLIT,
+      text: "The system shall log every error and shall send an alert.",
+      review: {
+        ...SPLIT.review,
+        suggestedRequirements: [
+          "The system shall log every error.",
+          "The system shall send an alert to the operator.",
+        ],
+      },
+    }]));
+    await show();
+    fireEvent.click(buttons()[0]);
+
+    const lines = Array.from(suggestion(2).querySelectorAll("div"));
+    expect(lines.map((line) => line.textContent)).toEqual([
+      "REQ-1.1 The system shall log every error.",
+      "REQ-1.2 The system shall send an alert to the operator.",
+    ]);
+    expect(lines.map((line) => Array.from(line.querySelectorAll("ins"), (ins) => ins.textContent))).toEqual([
+      ["error."],
+      ["alert to the operator."],
+    ]);
+  });
+
+  it("highlights nothing when the suggestion only removes words", async () => {
+    vi.useFakeTimers();
+    answers(FINISHED([RESULT(1), {
+      ...SINGLE,
+      text: "The system shall quickly stop.",
+      review: { ...SINGLE.review, suggestedRequirements: ["The system shall stop."] },
+    }]));
+    await show();
+    for (const control of buttons()) fireEvent.click(control);
+
+    expect(panel(2)!.querySelector("p, ins")).toBeNull();
+    expect(suggestion(3).textContent).toBe(
+      "Highlighted words are new or changed compared with the original requirement." + "The system shall stop.",
+    );
+    expect(panel(3)!.querySelector("ins")).toBeNull();
   });
 
   it("shows no suggested requirement for a green requirement", async () => {

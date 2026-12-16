@@ -131,6 +131,10 @@ code {
   border-color: var(--green-line);
 }
 
+#outcome .notice {
+  margin-bottom: var(--space-4);
+}
+
 .note {
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
@@ -351,6 +355,16 @@ progress {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.details .note {
+  margin: 0 0 var(--space-1);
+}
+
+.diff {
+  background: var(--diff-bg);
+  text-decoration: none;
+  border-bottom: 2px solid var(--diff-line);
 }
 
 @media (max-width: 47.99rem) {
